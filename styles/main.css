@@ -170,7 +170,7 @@
 }
 .eml-preview .eml-body blockquote {
   margin: 0.5em 0;
-  border-left: 3px solid var(--base-border-color);
+  border-left: 1px solid color-mix(in srgb, var(--base-border-color) 65%, transparent);
   padding: 0 0 0 1em;
   font-size: inherit;
 }
