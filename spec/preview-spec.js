@@ -9,7 +9,9 @@ describe("EML Preview", () => {
     jasmine.attachToDOM(lumine.views.getView(lumine.workspace));
     await lumine.packages.activatePackage("eml-preview");
     dir = await fs.mkdtemp(path.join(os.tmpdir(), "eml-spec-"));
-    file = path.join(dir, "Review [2].EML");
+    const folder = path.join(dir, "Mail [2]");
+    await fs.mkdir(folder);
+    file = path.join(folder, "Review [2].EML");
     await fs.copyFile(path.join(__dirname, "fixtures", "review.eml"), file);
   });
   afterEach(async () => {
@@ -43,7 +45,9 @@ describe("EML Preview", () => {
     const dialog = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: output });
     const save = spyOn(view, "saveAttachments").and.callThrough();
     lumine.commands.dispatch(image, "eml-preview:save-image-as");
-    expect(dialog).toHaveBeenCalledOnceWith({ defaultPath: expectedName });
+    expect(dialog).toHaveBeenCalledOnceWith({
+      defaultPath: path.join(path.dirname(file), expectedName),
+    });
     await save.calls.mostRecent().returnValue;
     expect((await fs.readFile(output)).equals(data)).toBe(true);
   }
@@ -434,8 +438,12 @@ describe("EML Preview", () => {
     expect(view.element.querySelector("blockquote").textContent).toContain("Previous message");
     expect(view.message.attachments[0].name).toBe("plan-ł.pdf");
     const host = lumine.workspace.getWindowForElement(view.element);
-    spyOn(host, "showOpenDialog").and.resolveTo({ filePaths: [dir] });
+    const choose = spyOn(host, "showOpenDialog").and.resolveTo({ filePaths: [dir] });
     await view.saveAttachments();
+    expect(choose).toHaveBeenCalledOnceWith({
+      defaultPath: path.dirname(file),
+      properties: ["openDirectory", "createDirectory"],
+    });
     expect(await fs.readFile(path.join(dir, "plan-ł.pdf"), "utf8")).toBe("%PDF-");
   });
   it("restores a serialized view and observes changes on disk", async () => {
@@ -506,7 +514,9 @@ describe("EML Preview", () => {
     const savePath = path.join(dir, "saved.txt");
     const show = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: savePath });
     lumine.commands.dispatch(target, "eml-preview:save-attachment-as");
-    expect(show).toHaveBeenCalledOnceWith({ defaultPath: "second.txt" });
+    expect(show).toHaveBeenCalledOnceWith({
+      defaultPath: path.join(path.dirname(file), "second.txt"),
+    });
     await conditionPromise(() => require("node:fs").existsSync(savePath), "saved attachment");
     expect((await fs.readFile(savePath, "utf8")).trim()).toBe("Second file");
     const openFile = spyOn(view, "openAttachment");
@@ -527,7 +537,9 @@ describe("EML Preview", () => {
     lumine.commands.dispatch(row, "eml-preview:open-attachment");
     row.click();
     expect(openFile).not.toHaveBeenCalled();
-    expect(save).toHaveBeenCalledOnceWith({ defaultPath: "program.exe" });
+    expect(save).toHaveBeenCalledOnceWith({
+      defaultPath: path.join(path.dirname(file), "program.exe"),
+    });
   });
   it("loads remote images only on request, reuses them in this message and retries failures", async () => {
     const https = require("node:https");

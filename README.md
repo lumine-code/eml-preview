@@ -24,7 +24,7 @@ Open an `.eml` file to read it. Right-click the message bar to switch between HT
 
 Click the vertical line beside a quoted reply to collapse it. Click Quoted message to expand it again.
 
-Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
+Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Save dialogs start in the folder containing the message. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 
 Choose Load images beside the blocked image count to fetch remote PNG, JPEG, GIF and WebP images for this message. Requests can reveal that you opened the message. Images are kept in memory until the message reloads or closes. The preview limits downloads to 4 MiB per image and 12 MiB per message. Right-click any displayed image and choose Save Image As to save its original bytes without another download.
 
