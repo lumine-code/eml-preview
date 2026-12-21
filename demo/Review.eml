@@ -1,0 +1,39 @@
+From: Ana Novak <ana@example.org>
+To: Design Team <design@example.org>
+Subject: Riverside footbridge review
+Date: Wed, 16 Dec 2026 10:30:00 +0100
+Message-ID: <review-42@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="review"
+
+--review
+Content-Type: multipart/alternative;
+ boundary="message"
+
+--message
+Content-Type: text/plain; charset=UTF-8
+
+Hello team,
+
+The river survey is complete. Please check the deck and railing dimensions
+before our Thursday site visit.
+
+> Can we review the revised drawings this week?
+--message
+Content-Type: text/html; charset=UTF-8
+
+<p>Hello team,</p>
+<p>The river survey is complete. Please check the <strong>deck and railing dimensions</strong> before our Thursday site visit.</p>
+<table><tr><th>Element</th><th>Dimension</th><th>Status</th></tr>
+<tr><td>Deck width</td><td>3.20 m</td><td>Confirmed</td></tr>
+<tr><td>Railing height</td><td>1.30 m</td><td>For review</td></tr></table>
+<p>Thanks,<br>Ana</p>
+<blockquote>Can we review the revised drawings this week?</blockquote>
+--message--
+--review
+Content-Type: text/csv; name="survey.csv"
+Content-Disposition: attachment; filename="survey.csv"
+Content-Transfer-Encoding: base64
+
+ZWxlbWVudCxtZXRyZXMKZGVjaywzLjIwCnJhaWxpbmcsMS4zMAo=
+--review--

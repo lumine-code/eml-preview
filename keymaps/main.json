@@ -1,0 +1,10 @@
+{
+  "lumine-text-editor:not([mini])[data-grammar~='eml']": {
+    "cmdorctrl-shift-e": "eml-preview:toggle"
+  },
+  ".eml-preview": {
+    "cmdorctrl-shift-e": "eml-preview:toggle",
+    "cmdorctrl-a": "core:select-all",
+    "cmdorctrl-c": "core:copy"
+  }
+}

@@ -1,0 +1,122 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const os = require("node:os");
+
+describe("EML Preview", () => {
+  let file, dir;
+  beforeEach(async () => {
+    jasmine.useRealClock();
+    jasmine.attachToDOM(lumine.views.getView(lumine.workspace));
+    await lumine.packages.activatePackage("eml-preview");
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "eml-spec-"));
+    file = path.join(dir, "Review [2].EML");
+    await fs.copyFile(path.join(__dirname, "fixtures", "review.eml"), file);
+  });
+  afterEach(async () => {
+    for (const pane of lumine.workspace.getPanes()) await pane.destroyItems();
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+  async function open() {
+    const view = await lumine.workspace.open(file);
+    await view.ready;
+    expect(view.message).withContext(view.element.textContent.slice(0, 120)).toBeTruthy();
+    return view;
+  }
+
+  it("uses the default path opener and keeps the text editor available", async () => {
+    const choices = lumine.workspace.getAvailablePathOpeners(file);
+    expect(choices[0].id).toBe("eml-preview");
+    expect(choices.some((c) => c.id === "text-editor")).toBe(true);
+    const view = await open();
+    expect(view.element.querySelector("h1").textContent).toBe("Riverside footbridge review");
+    expect(view.element.querySelectorAll("td").length).toBe(6);
+    expect(view.element.querySelector("details").open).toBe(false);
+    expect(view.getMetadata()[0].rows[1].value).toBe(1);
+    expect(view.message.attachments[0].content.toString()).toContain("deck,3.20");
+    expect(await lumine.workspace.open(file)).toBe(view);
+    const editor = await view.openSource();
+    expect(editor.getPath()).toBe(file);
+    expect(editor.getText()).toContain("multipart/mixed");
+    expect(view.editor).toBe(editor);
+  });
+  it("dispatches scoped commands and restores view preferences without serializing content", async () => {
+    const view = await open();
+    lumine.commands.dispatch(view.element, "eml-preview:toggle-plain-text");
+    expect(view.element.querySelector(".eml-text")).toBeTruthy();
+    lumine.commands.dispatch(view.element, "eml-preview:toggle-headers");
+    expect(view.element.querySelector(".eml-raw").textContent).toContain("Message-ID");
+    expect(JSON.stringify(view.serialize())).not.toContain("Riverside");
+    const copy = view.copy();
+    try {
+      await copy.ready;
+      expect(copy.element).not.toBe(view.element);
+      expect(copy.plain && copy.headers).toBe(true);
+    } finally {
+      copy.destroy();
+    }
+  });
+  it("renders untrusted markup without network access, scripts, styles or file links", async () => {
+    await fs.writeFile(
+      file,
+      'Subject: Safe\nContent-Type: text/html\n\n<script>bad()</script><style>*{display:none}</style><img src="https://example.org/a"><iframe src="file:///"></iframe><a href="file:///x">File</a><a href="javascript:bad()">Bad</a><b style="color:red" onclick="bad()">Hello</b>',
+    );
+    const view = await open();
+    const body = view.element.querySelector(".eml-body");
+    expect(
+      body.querySelectorAll("script,style,img,iframe,[href],[role=link],[style],[onclick]").length,
+    ).toBe(0);
+    expect(body.querySelector("b").textContent).toBe("Hello");
+    expect(view.element.querySelector(".eml-notice").textContent).toContain("1 image");
+  });
+  it("keeps local inline images and attached messages", async () => {
+    await fs.writeFile(
+      file,
+      'Subject: Files\nContent-Type: multipart/related; boundary=m\n\n--m\nContent-Type: text/html\n\n<img src="cid:test">\n--m\nContent-Type: image/png\nContent-ID: <test>\nContent-Transfer-Encoding: base64\n\niVBORw0KGgo=\n--m\nContent-Type: message/rfc822\nContent-Disposition: attachment\n\nSubject: Child\n\nHello\n--m--\n',
+    );
+    const view = await open();
+    expect(view.element.querySelector("img").src).toMatch(/^data:image\/png;base64,/);
+    expect(view.message.attachments[1].name).toMatch(/\.eml$/);
+    expect(view.message.attachments[1].content.toString()).toContain("Subject: Child");
+  });
+  it("uses Lumine scrolling for a long document", async () => {
+    await fs.writeFile(file, "Subject: Long\n\n" + "Line\n".repeat(300));
+    const view = await open();
+    view.element.style.height = "200px";
+    view.element.style.flex = "none";
+    await conditionPromise(() => lumine.scrollbars.getGeometry(view.element)?.canScrollVertically);
+    expect(lumine.scrollbars.getGeometry(view.element).layout).toBe("overlay");
+    view.element.scrollTop = 500;
+    expect(view.serialize().scrollTop).toBe(500);
+  });
+  it("opens a split beside the source and follows edits", async () => {
+    const editor = await lumine.workspace.open(file, { opener: "text-editor" });
+    lumine.commands.dispatch(editor.getElement(), "eml-preview:toggle");
+    await conditionPromise(
+      () => lumine.workspace.getCenter().getPanes().length === 2,
+      "split",
+      1200,
+    );
+    const view = lumine.workspace.getPaneItems().find((item) => item !== editor);
+    await view.ready;
+    expect(view.editor).toBe(editor);
+    editor.setText("Subject: Edited\n\nBody");
+    await conditionPromise(
+      () => view.element.querySelector("h1")?.textContent === "Edited",
+      "edited",
+      1200,
+    );
+    await editor.save();
+    lumine.commands.dispatch(editor.getElement(), "eml-preview:toggle");
+    await conditionPromise(() => view.destroyed, "destroyed", 1200);
+  });
+  it("keeps generated names local and never overwrites an existing attachment", async () => {
+    const { safeName, saveAll } = require("../lib/message");
+    expect(safeName("../folder\\résumé.pdf", "file")).toBe("résumé.pdf");
+    expect(safeName("NUL.txt", "file")).toBe("file.txt");
+    const entry = { name: "test.txt", content: Buffer.from("content") };
+    await fs.writeFile(path.join(dir, "test.txt"), "original");
+    await saveAll(dir, [entry, entry]);
+    expect(await fs.readFile(path.join(dir, "test.txt"), "utf8")).toBe("original");
+    expect(await fs.readFile(path.join(dir, "test (2).txt"), "utf8")).toBe("content");
+  });
+});
