@@ -27,6 +27,9 @@
     "lumine": "^1.0.0",
     "node": ">=24"
   },
+  "specPackages": [
+    "image-editor"
+  ],
   "scripts": {
     "test": "lumine --test spec",
     "lint": "eslint . --max-warnings 0",
@@ -44,6 +47,13 @@
   "main": "./lib/main",
   "deserializers": {
     "EmlPreview": "deserializePreview"
+  },
+  "consumedServices": {
+    "image-editor": {
+      "versions": {
+        "^1.0.0": "consumeImageEditor"
+      }
+    }
   },
   "providedServices": {
     "background-tips.provider": {

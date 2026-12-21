@@ -9,6 +9,7 @@ Read email messages and open or save their attachments.
 - **Message formats**: switches between the original HTML and plain text alternatives and shows quoted replies expanded by default.
 - **Privacy**: displays embedded raster images and blocks remote images until you request them. Sender styles, forms and scripts stay disabled.
 - **Attachments**: uses the editor’s file icons, opens supported files in the workspace and saves individual files or all attachments.
+- **Images**: copies pictures to the clipboard or opens them in a temporary Image Editor tab when available.
 - **Source**: shows the original headers and follows edits in a separate text editor.
 - **Printing**: prints the displayed message without the surrounding editor controls.
 
@@ -26,7 +27,9 @@ Click the vertical line beside a quoted reply to collapse it. Click Quoted messa
 
 Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Save dialogs start in the folder containing the message. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 
-Choose Load images beside the blocked image count to fetch remote PNG, JPEG, GIF and WebP images for this message. Requests can reveal that you opened the message. Images are kept in memory until the message reloads or closes. The preview limits downloads to 4 MiB per image and 12 MiB per message. Right-click any displayed image and choose Save Image As to save its original bytes without another download.
+Choose Load images beside the blocked image count to fetch remote PNG, JPEG, GIF and WebP images for this message. Requests can reveal that you opened the message. Images are kept in memory until the message reloads or closes. The preview limits downloads to 4 MiB per image and 12 MiB per message.
+
+Right-click a displayed image to copy it at its original size or save the original file. Copy Image places a still PNG on the clipboard. Open in Image Editor appears when the image editor service is available and opens a temporary tab without writing a file. These actions reuse the loaded image.
 
 ## Commands
 
@@ -50,6 +53,8 @@ Commands available in `.eml-preview .eml-file`:
 
 Commands available in `.eml-preview .eml-body img`:
 
+- `eml-preview:open-in-image-editor`: edit the clicked image in a temporary tab,
+- `eml-preview:copy-image`: copy the clicked image to the clipboard,
 - `eml-preview:save-image-as`: save the clicked image to a chosen location.
 
 ## Customization
@@ -66,6 +71,7 @@ Adjust body spacing in your `styles.css`.
 ## Services
 
 - `background-tips.provider`: provided to background tips to suggest opening saved messages.
+- [`image-editor`](https://github.com/lumine-code/image-editor/blob/master/docs/image-editor.md): consumed to open images from memory in temporary tabs.
 
 ## Contributing
 

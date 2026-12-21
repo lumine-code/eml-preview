@@ -32,6 +32,108 @@ describe("EML Preview", () => {
     expect(event.defaultPrevented).toBe(true);
   }
 
+  async function openJpeg() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 16;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "red";
+    ctx.fillRect(0, 0, 32, 16);
+    const jpeg = canvas.toDataURL("image/jpeg");
+    await fs.writeFile(
+      file,
+      [
+        "Subject: Photo",
+        "Content-Type: multipart/related; boundary=m",
+        "",
+        "--m",
+        "Content-Type: text/html",
+        "",
+        '<img src="cid:photo">',
+        "--m",
+        "Content-Type: image/jpeg",
+        "Content-ID: <photo>",
+        'Content-Disposition: inline; filename="bridge.jpg"',
+        "Content-Transfer-Encoding: base64",
+        "",
+        jpeg.split(",")[1],
+        "--m--",
+        "",
+      ].join("\r\n"),
+    );
+    const view = await open();
+    const image = view.viewport.querySelector("img");
+    await image.decode();
+    return { view, image, jpeg };
+  }
+
+  async function copyImage(view, image) {
+    const menu = lumine.contextMenu.templateForElement(image);
+    expect(menu.find((item) => item.command === "eml-preview:copy-image")?.label).toBe(
+      "Copy Image",
+    );
+    const write = spyOn(lumine.clipboard, "writeImage").and.resolveTo();
+    const copy = spyOn(view, "copyImage").and.callThrough();
+    lumine.commands.dispatch(image, "eml-preview:copy-image");
+    await copy.calls.mostRecent().returnValue;
+    expect(write).toHaveBeenCalledTimes(1);
+    const png = write.calls.mostRecent().args[0];
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(png.readUInt32BE(16)).toBe(image.naturalWidth);
+    expect(png.readUInt32BE(20)).toBe(image.naturalHeight);
+    return png;
+  }
+
+  it("copies the full image as PNG even when the displayed JPEG is scaled down", async () => {
+    const { view, image } = await openJpeg();
+    image.style.width = "8px";
+    const png = await copyImage(view, image);
+    const result = document.createElement("img");
+    result.src = "data:image/png;base64," + png.toString("base64");
+    await result.decode();
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.drawImage(result, 0, 0);
+    expect(ctx.getImageData(0, 0, 1, 1).data[0]).toBeGreaterThan(240);
+    expect(commands(view.viewport)).not.toContain("eml-preview:copy-image");
+  });
+
+  it("does not overwrite the clipboard when the message changes during decoding", async () => {
+    const { view, image } = await openJpeg();
+    const write = spyOn(lumine.clipboard, "writeImage").and.resolveTo();
+    const pending = view.copyImage(image);
+    view.paint();
+    await pending;
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("offers a temporary image tab only while the image editor service is connected", async () => {
+    const { view, image, jpeg } = await openJpeg();
+    const command = "eml-preview:open-in-image-editor";
+    expect(commands(image)).not.toContain(command);
+    await lumine.packages.activatePackage("image-editor");
+    let item;
+    try {
+      expect(commands(image).slice(0, 3)).toEqual([
+        command,
+        "eml-preview:copy-image",
+        "eml-preview:save-image-as",
+      ]);
+      const openImage = spyOn(view, "openInImageEditor").and.callThrough();
+      lumine.commands.dispatch(image, command);
+      item = await openImage.calls.mostRecent().returnValue;
+      expect(item.isTemporary()).toBe(true);
+      expect(item.getPath()).toBeNull();
+      expect(item.getTitle()).toBe("bridge.jpg");
+      expect(item.getDataUrl()).toBe(jpeg);
+      expect(lumine.workspace.paneForItem(item)).toBe(lumine.workspace.paneForItem(view));
+    } finally {
+      item?.destroy();
+      await lumine.packages.deactivatePackage("image-editor");
+    }
+    expect(commands(image)).not.toContain(command);
+    expect(commands(image)).toContain("eml-preview:copy-image");
+  });
+
   async function saveImage(view, image, expectedName, data) {
     const menu = lumine.contextMenu.templateForEvent({ target: image });
     expect(menu.find((item) => item.command === "eml-preview:save-image-as")?.label).toBe(
@@ -587,6 +689,7 @@ describe("EML Preview", () => {
     expect(view.viewport.querySelectorAll("img").length).toBe(2);
     expectDragBlocked(view.viewport.querySelector("img"));
     await saveImage(view, view.viewport.querySelector("img"), "a.png", png);
+    await copyImage(view, view.viewport.querySelector("img"));
     expect(get).toHaveBeenCalledTimes(2);
     view.reload();
     await view.ready;

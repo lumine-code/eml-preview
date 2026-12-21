@@ -15,6 +15,9 @@
             { "label": "Open Attachment", "command": "eml-preview:open-attachment" },
             { "label": "Save Attachment As…", "command": "eml-preview:save-attachment-as" },
             { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
+            { "type": "separator" },
+            { "label": "Open in Image Editor", "command": "eml-preview:open-in-image-editor" },
+            { "label": "Copy Image", "command": "eml-preview:copy-image" },
             { "label": "Save Image As…", "command": "eml-preview:save-image-as" }
           ]
         }
@@ -24,6 +27,7 @@
   "context-menu": {
     ".eml-preview .eml-body img": [
       { "type": "separator" },
+      { "label": "Copy Image", "command": "eml-preview:copy-image" },
       { "label": "Save Image As…", "command": "eml-preview:save-image-as" },
       { "type": "separator" }
     ],
