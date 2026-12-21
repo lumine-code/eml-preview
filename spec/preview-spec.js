@@ -119,4 +119,80 @@ describe("EML Preview", () => {
     expect(await fs.readFile(path.join(dir, "test.txt"), "utf8")).toBe("original");
     expect(await fs.readFile(path.join(dir, "test (2).txt"), "utf8")).toBe("content");
   });
+  it("decodes international headings, quoted-printable text and attachment names", async () => {
+    await fs.writeFile(
+      file,
+      [
+        "Subject: =?UTF-8?Q?Za=C5=BC=C3=B3=C5=82=C4=87?=",
+        'Content-Type: multipart/mixed; boundary="m"',
+        "",
+        "--m",
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: quoted-printable",
+        "",
+        "=C5=81=C3=B3d=C5=BA",
+        "> Previous message",
+        "--m",
+        "Content-Type: application/pdf",
+        "Content-Disposition: attachment;",
+        " filename*=UTF-8''plan-%C5%82.pdf",
+        "Content-Transfer-Encoding: base64",
+        "",
+        "JVBERi0=",
+        "--m--",
+        "",
+      ].join("\r\n"),
+    );
+    const view = await open();
+    expect(view.element.querySelector("h1").textContent).toBe("Zażółć");
+    expect(view.element.querySelector(".eml-body").textContent).toContain("Łódź");
+    expect(view.element.querySelector("blockquote").textContent).toContain("Previous message");
+    expect(view.message.attachments[0].name).toBe("plan-ł.pdf");
+    const host = lumine.workspace.getWindowForElement(view.element);
+    spyOn(host, "showOpenDialog").and.resolveTo({ filePaths: [dir] });
+    await view.saveAll();
+    expect(await fs.readFile(path.join(dir, "plan-ł.pdf"), "utf8")).toBe("%PDF-");
+  });
+  it("restores a serialized view and observes changes on disk", async () => {
+    const view = await open();
+    view.toggleHeaders();
+    const state = view.serialize();
+    await view.close();
+    const restored = await lumine.deserializers.deserialize(state);
+    await lumine.workspace.open(restored);
+    await restored.ready;
+    expect(restored.headers).toBe(true);
+    await fs.writeFile(file, "Subject: Changed\n\nNew");
+    await conditionPromise(
+      () => restored.element.querySelector("h1")?.textContent === "Changed",
+      "file update",
+    );
+    await fs.unlink(file);
+    await conditionPromise(() => restored.getFileState() === "removed", "removed message");
+    await fs.writeFile(file, "Subject: Restored\n\nContent");
+    await conditionPromise(
+      () => restored.element.querySelector("h1")?.textContent === "Restored",
+      "file recreation",
+    );
+  });
+  it("releases the temporary attachment when its last tab closes", async () => {
+    const view = await open();
+    await view.openAttachment(view.message.attachments[0]);
+    const item = lumine.workspace.getActivePaneItem();
+    expect(item.getPath()).not.toBe(file);
+    const target = item.getPath();
+    expect(await fs.readFile(target, "utf8")).toContain("deck,3.20");
+    await lumine.workspace.paneForItem(item).destroyItem(item);
+    await conditionPromise(() => !require("node:fs").existsSync(target), "temporary file cleanup");
+  });
+  it("retires open views and registrations on deactivation", async () => {
+    const view = await open();
+    await lumine.packages.deactivatePackage("eml-preview");
+    await conditionPromise(() => view.isDestroyed(), "preview cleanup");
+    expect(lumine.workspace.getAvailablePathOpeners(file).some((c) => c.id === "eml-preview")).toBe(
+      false,
+    );
+    await lumine.packages.activatePackage("eml-preview");
+    expect((await open()).isDestroyed()).toBe(false);
+  });
 });

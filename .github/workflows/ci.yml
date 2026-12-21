@@ -24,6 +24,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # npm may record the @lumine-code git forks with ssh URLs, but the runner
+      # has no ssh key, so rewrite them to anonymous HTTPS (the forks are public).
+      - name: Use HTTPS for GitHub git dependencies
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - name: Install dependencies
         run: npm ci --ignore-scripts
       - name: Lint
@@ -33,12 +37,24 @@ jobs:
 
   integration:
     # Run the Jasmine spec suite inside a real Lumine build; the specs exercise
-    # the editor runtime (text editors, modal panels, and command dispatch).
-    name: Lumine integration specs
-    runs-on: ubuntu-latest
+    # the editor runtime (text editors, config, and service wiring).
+    name: Lumine integration specs on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
     env:
       LUMINE_JASMINE_REPORTER: list
+      LUMINE_DISABLE_SHELLING_OUT_FOR_ENVIRONMENT: "true"
+      LUMINE_HOME: ${{ github.workspace }}/eml-preview-spec-home
+      TEMP: ${{ github.workspace }}/eml-preview-spec-tmp
+      TMP: ${{ github.workspace }}/eml-preview-spec-tmp
+      TMPDIR: ${{ github.workspace }}/eml-preview-spec-tmp
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,12 +63,15 @@ jobs:
         with:
           repository: lumine-code/lumine
           path: lumine
+      - name: Create the private home and temporary directory
+        run: mkdir -p "$TEMP" "$LUMINE_HOME/electronUserData"
       - uses: actions/setup-node@v7
         with:
           node-version-file: lumine/.nvmrc
           cache: npm
           cache-dependency-path: lumine/package-lock.json
       - name: Install Linux build and headless-display dependencies
+        if: runner.os == 'Linux'
         working-directory: lumine
         run: node script/install-headless-dependencies.js xvfb libx11-dev libxkbfile-dev libsecret-1-dev
       # npm records the @lumine-code git forks with ssh URLs, but the runner has
@@ -69,14 +88,24 @@ jobs:
           install || install || install
       - name: Download the Electron binary
         working-directory: lumine
-        run: node ./node_modules/electron/install.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node script/install-electron.js
       - name: Rebuild native modules for Electron
         working-directory: lumine
         run: npm run build
+      # Some specs activate packages the editor no longer bundles; the manifest
+      # names them in `specPackages` and this clones them into a scratch
+      # LUMINE_HOME, exporting it (and LUMINE_TEST_PACKAGES) for the spec step.
       - name: Install spec dependency packages
         working-directory: lumine
-        run: node script/install-spec-packages.js --package ../eml-preview --home "$RUNNER_TEMP/lumine-home" --github-env "$GITHUB_ENV"
+        run: node script/install-spec-packages.js --package ../eml-preview --home "$LUMINE_HOME" --github-env "$GITHUB_ENV"
       - name: Run the Jasmine spec suite
         working-directory: lumine
         timeout-minutes: 20
-        run: xvfb-run --auto-servernum npm start -- --test ../eml-preview/spec
+        run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run --auto-servernum npm start -- --test ../eml-preview/spec
+          else
+            npm start -- --test ../eml-preview/spec
+          fi
