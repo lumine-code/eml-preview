@@ -20,7 +20,7 @@ To install `eml-preview` search for it in the Install pane of the Lumine setting
 
 ## Reading messages
 
-Open an `.eml` file to read it. Right-click the message bar to show the full headers, open the source or save all attachments. Both the bar and the body offer printing and switching between HTML and plain text. Select All applies to the clicked area. Copy appears when that area contains a selection. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
+Open an `.eml` file to read it. Right-click the message bar to switch between HTML and plain text, show the full headers, open the source or save all attachments. Both the bar and the body offer printing. Select All applies to the clicked area. Copy appears when that area contains a selection. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
 
 Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 

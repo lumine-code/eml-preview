@@ -36,6 +36,7 @@ describe("EML Preview", () => {
       "Save Image As…",
     );
     expect(menu.some((item) => item.command === "eml-preview:toggle-headers")).toBe(false);
+    expect(menu.some((item) => item.command === "eml-preview:toggle-plain-text")).toBe(false);
     expect(menu.some((item) => item.command === "eml-preview:save-all-attachments")).toBe(false);
     const output = path.join(dir, "exported.png");
     const host = lumine.workspace.getWindowForElement(view.element);
@@ -207,12 +208,13 @@ describe("EML Preview", () => {
       "eml-preview:save-all-attachments",
       "eml-preview:print",
     ]);
-    const bodyCommands = ["core:select-all", "eml-preview:toggle-plain-text", "eml-preview:print"];
+    const bodyCommands = ["core:select-all", "eml-preview:print"];
     expect(commands(view.viewport.querySelector("td"))).toEqual(bodyCommands);
     expect(commands(view.viewport)).toEqual(bodyCommands);
     lumine.commands.dispatch(subject, "eml-preview:toggle-plain-text");
     expect(view.element.querySelector(".eml-text")).toBeTruthy();
     expect(commands(view.viewport.querySelector(".eml-text"))).toEqual(bodyCommands);
+    expect(commands(view.header)).toContain("eml-preview:toggle-plain-text");
     lumine.commands.dispatch(view.header, "eml-preview:toggle-headers");
     expect(view.element.querySelector(".eml-raw").textContent).toContain("Message-ID");
     expect(view.element.querySelector(".eml-raw").hidden).toBe(false);

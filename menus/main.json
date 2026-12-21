@@ -38,7 +38,6 @@
       { "type": "separator" },
       { "label": "Select All", "command": "core:select-all" },
       { "type": "separator" },
-      { "label": "Toggle Plain Text", "command": "eml-preview:toggle-plain-text" },
       { "label": "Print…", "command": "eml-preview:print" },
       { "type": "separator" }
     ],
