@@ -2,12 +2,12 @@
   "title": "eml-preview",
   "description": "Open an attachment from the message bar or load blocked images on demand.",
   "recordedOn": "2026-12-21",
-  "sourceRevision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
+  "sourceRevision": "0e102764a9a575b81adccddec9f9ce43a454f1a5",
   "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "fc040e929c0ac478c1c49f4b462ddddba751dbfdfe6824abe8424fad58a7b4b2",
+  "recipeHash": "cee04ad2b820bfe3fd25d8f0ce7658bf22df9828b359545409a90cfe84267d6a",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -24,17 +24,17 @@
   "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
   "sources": {
     "editor": {
-      "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
-      "dirty": true,
-      "workingTreeHash": "5e2af5e179e35fd7bdfb3eb22502a9b410ac2254126502f3d806475d49408cf7"
+      "revision": "45b53a457f5b86a20c12443279f6686f69a52028",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "package": {
-      "revision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
+      "revision": "0e102764a9a575b81adccddec9f9ce43a454f1a5",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "eml-preview": {
-      "revision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
+      "revision": "0e102764a9a575b81adccddec9f9ce43a454f1a5",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -52,7 +52,7 @@
   "fixtures": [
     {
       "file": "Review.eml",
-      "sha256": "647258bc9727cb741358a96545525e18fcc2d57f33c96f0f3e4043241e2962be"
+      "sha256": "8cc745316e7c68e236fb1396ce37ecb96e6c1f82446e14a8a677552bcf3a026b"
     }
   ],
   "images": [
@@ -61,7 +61,7 @@
       "label": "Open an attachment from the message bar or load blocked images on demand.",
       "width": 940,
       "height": 630,
-      "sha256": "00b2ba1cd8ff120913fd6438b160c63c650862d49fe677e104e9f9101b8764f9"
+      "sha256": "5e7725c490c09dd1223adfec464ac764fa4d0a20a5f32519f1684adf4007308d"
     }
   ]
 }
