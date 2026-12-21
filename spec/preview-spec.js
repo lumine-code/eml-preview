@@ -23,6 +23,22 @@ describe("EML Preview", () => {
     return view;
   }
 
+  async function saveImage(view, image, expectedName, data) {
+    const menu = lumine.contextMenu.templateForEvent({ target: image });
+    expect(menu.find((item) => item.command === "eml-preview:save-image-as")?.label).toBe(
+      "Save Image As…",
+    );
+    expect(menu.some((item) => item.command === "eml-preview:toggle-headers")).toBe(true);
+    const output = path.join(dir, "exported.png");
+    const host = lumine.workspace.getWindowForElement(view.element);
+    const dialog = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: output });
+    const save = spyOn(view, "saveAttachments").and.callThrough();
+    lumine.commands.dispatch(image, "eml-preview:save-image-as");
+    expect(dialog).toHaveBeenCalledOnceWith({ defaultPath: expectedName });
+    await save.calls.mostRecent().returnValue;
+    expect((await fs.readFile(output)).equals(data)).toBe(true);
+  }
+
   it("aligns each address field on its own row even in a wide pane", async () => {
     await fs.writeFile(
       file,
@@ -141,10 +157,27 @@ describe("EML Preview", () => {
   });
   it("dispatches scoped commands and restores view preferences without serializing content", async () => {
     const view = await open();
-    lumine.commands.dispatch(view.element, "eml-preview:toggle-plain-text");
+    const subject = view.header.querySelector("h1");
+    expect(view.header.querySelector("button:not(.eml-file):not(.eml-load-images)")).toBeNull();
+    for (const target of [subject, view.viewport.querySelector(".eml-body")]) {
+      const commands = lumine.contextMenu.templateForEvent({ target }).map((item) => item.command);
+      expect(commands).toEqual(
+        jasmine.arrayContaining([
+          "eml-preview:open-source",
+          "eml-preview:toggle-plain-text",
+          "eml-preview:toggle-headers",
+          "eml-preview:print",
+        ]),
+      );
+    }
+    lumine.commands.dispatch(subject, "eml-preview:toggle-plain-text");
     expect(view.element.querySelector(".eml-text")).toBeTruthy();
-    lumine.commands.dispatch(view.element, "eml-preview:toggle-headers");
+    lumine.commands.dispatch(
+      view.viewport.querySelector(".eml-text"),
+      "eml-preview:toggle-headers",
+    );
     expect(view.element.querySelector(".eml-raw").textContent).toContain("Message-ID");
+    expect(view.element.querySelector(".eml-raw").hidden).toBe(false);
     expect(JSON.stringify(view.serialize())).not.toContain("Riverside");
     const copy = view.copy();
     try {
@@ -167,6 +200,44 @@ describe("EML Preview", () => {
     ).toBe(0);
     expect(body.querySelector("b").textContent).toBe("Hello");
     expect(view.element.querySelector(".eml-notice").textContent).toContain("1 image");
+  });
+  it("saves the clicked inline image and keeps the message actions in its context menu", async () => {
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    );
+    await fs.writeFile(
+      file,
+      [
+        "Subject: Images",
+        "Content-Type: multipart/related; boundary=m",
+        "",
+        "--m",
+        "Content-Type: text/html",
+        "",
+        '<p>Document</p><img src="cid:first"><img src="cid:second">',
+        ...["first", "second"].flatMap((id) => [
+          "--m",
+          "Content-Type: image/png",
+          "Content-ID: <" + id + ">",
+          'Content-Disposition: inline; filename="' + id + '.png"',
+          "Content-Transfer-Encoding: base64",
+          "",
+          png.toString("base64"),
+        ]),
+        "--m--",
+        "",
+      ].join("\r\n"),
+    );
+    const view = await open();
+    const images = view.viewport.querySelectorAll("img");
+    expect(images.length).toBe(2);
+    expect(
+      lumine.contextMenu
+        .templateForElement(view.viewport.querySelector("p"))
+        .some((row) => row.command === "eml-preview:save-image-as"),
+    ).toBe(false);
+    await saveImage(view, images[1], "second.png", png);
   });
   it("keeps local inline images and attached messages", async () => {
     await fs.writeFile(
@@ -416,6 +487,7 @@ describe("EML Preview", () => {
     view.toggleText();
     view.toggleText();
     expect(view.viewport.querySelectorAll("img").length).toBe(2);
+    await saveImage(view, view.viewport.querySelector("img"), "a.png", png);
     expect(get).toHaveBeenCalledTimes(2);
     view.reload();
     await view.ready;

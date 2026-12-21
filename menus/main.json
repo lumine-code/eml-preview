@@ -14,13 +14,19 @@
             { "type": "separator" },
             { "label": "Open Attachment", "command": "eml-preview:open-attachment" },
             { "label": "Save Attachment As…", "command": "eml-preview:save-attachment-as" },
-            { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" }
+            { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
+            { "label": "Save Image As…", "command": "eml-preview:save-image-as" }
           ]
         }
       ]
     }
   ],
   "context-menu": {
+    ".eml-preview .eml-body img": [
+      { "type": "separator" },
+      { "label": "Save Image As…", "command": "eml-preview:save-image-as" },
+      { "type": "separator" }
+    ],
     ".eml-preview .eml-file": [
       { "type": "separator" },
       { "label": "Open", "command": "eml-preview:open-attachment" },

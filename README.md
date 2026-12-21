@@ -20,11 +20,11 @@ To install `eml-preview` search for it in the Install pane of the Lumine setting
 
 ## Reading messages
 
-Open an `.eml` file to read it. Choose Text Editor in the launcher to inspect the original file. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
+Open an `.eml` file to read it. Right-click the message bar or body to switch between HTML and plain text, show the full headers, open the source or print. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
 
 Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 
-Choose Load images beside the blocked image count to fetch remote PNG, JPEG, GIF and WebP images for this message. Requests can reveal that you opened the message. Images are kept in memory until the message reloads or closes. The preview limits downloads to 4 MiB per image and 12 MiB per message.
+Choose Load images beside the blocked image count to fetch remote PNG, JPEG, GIF and WebP images for this message. Requests can reveal that you opened the message. Images are kept in memory until the message reloads or closes. The preview limits downloads to 4 MiB per image and 12 MiB per message. Right-click any displayed image and choose Save Image As to save its original bytes without another download.
 
 ## Commands
 
@@ -45,6 +45,10 @@ Commands available in `.eml-preview .eml-file`:
 
 - `eml-preview:open-attachment`: open the selected attachment in the workspace,
 - `eml-preview:save-attachment-as`: save the selected attachment to a chosen location.
+
+Commands available in `.eml-preview .eml-body img`:
+
+- `eml-preview:save-image-as`: save the clicked image to a chosen location.
 
 ## Customization
 
