@@ -23,6 +23,13 @@ describe("EML Preview", () => {
     return view;
   }
 
+  function expectDragBlocked(image) {
+    expect(image.draggable).toBe(false);
+    const event = new DragEvent("dragstart", { bubbles: true, cancelable: true });
+    image.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  }
+
   async function saveImage(view, image, expectedName, data) {
     const menu = lumine.contextMenu.templateForEvent({ target: image });
     expect(menu.find((item) => item.command === "eml-preview:save-image-as")?.label).toBe(
@@ -246,7 +253,7 @@ describe("EML Preview", () => {
         "--m",
         "Content-Type: text/html",
         "",
-        '<p>Document</p><img src="cid:first"><img src="cid:second">',
+        '<p>Document</p><img src="cid:first"><a href="https://example.org/"><img draggable="true" src="cid:second"></a>',
         ...["first", "second"].flatMap((id) => [
           "--m",
           "Content-Type: image/png",
@@ -263,6 +270,10 @@ describe("EML Preview", () => {
     const view = await open();
     const images = view.viewport.querySelectorAll("img");
     expect(images.length).toBe(2);
+    for (const image of images) expectDragBlocked(image);
+    const visit = spyOn(view, "visit");
+    images[1].click();
+    expect(visit).toHaveBeenCalledOnceWith("https://example.org/");
     expect(
       lumine.contextMenu
         .templateForElement(view.viewport.querySelector("p"))
@@ -515,9 +526,11 @@ describe("EML Preview", () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect(view.viewport.querySelectorAll('img[src^="data:image/png"]').length).toBe(2);
     expect(view.viewport.querySelector("img").alt).toBe("Logo");
+    for (const image of view.viewport.querySelectorAll("img")) expectDragBlocked(image);
     view.toggleText();
     view.toggleText();
     expect(view.viewport.querySelectorAll("img").length).toBe(2);
+    expectDragBlocked(view.viewport.querySelector("img"));
     await saveImage(view, view.viewport.querySelector("img"), "a.png", png);
     expect(get).toHaveBeenCalledTimes(2);
     view.reload();
