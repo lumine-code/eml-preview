@@ -4,7 +4,7 @@ Read email messages and open or save their attachments.
 
 ## Features
 
-- **Preview**: opens local EML files with the subject, recipients, date and message body.
+- **Preview**: uses the full pane width and keeps the subject, addresses, date and attachments visible as you scroll.
 - **Message formats**: switches between the original HTML and plain text alternatives and folds quoted replies.
 - **Privacy**: displays embedded raster images and blocks remote images, sender styles, forms and scripts.
 - **Attachments**: opens supported files in the workspace and saves individual files or all attachments.

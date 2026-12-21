@@ -33,6 +33,7 @@ describe("EML Preview", () => {
     expect(view.element.querySelector("details").open).toBe(false);
     expect(view.getMetadata()[0].rows[1].value).toBe(1);
     expect(view.message.attachments[0].content.toString()).toContain("deck,3.20");
+    expect(getComputedStyle(view.header.querySelector(".eml-raw")).display).toBe("none");
     expect(await lumine.workspace.open(file)).toBe(view);
     const editor = await view.openSource();
     expect(editor.getPath()).toBe(file);
@@ -78,15 +79,44 @@ describe("EML Preview", () => {
     expect(view.message.attachments[1].name).toMatch(/\.eml$/);
     expect(view.message.attachments[1].content.toString()).toContain("Subject: Child");
   });
-  it("uses Lumine scrolling for a long document", async () => {
-    await fs.writeFile(file, "Subject: Long\n\n" + "Line\n".repeat(300));
+  it("keeps the message bar pinned and uses the full width of a wide pane", async () => {
+    const source = await fs.readFile(file, "utf8");
+    await fs.writeFile(
+      file,
+      source.replace("<p>Hello team,</p>", "<p>Hello team,</p>".repeat(300)),
+    );
     const view = await open();
-    view.element.style.height = "200px";
-    view.element.style.flex = "none";
-    await conditionPromise(() => lumine.scrollbars.getGeometry(view.element)?.canScrollVertically);
-    expect(lumine.scrollbars.getGeometry(view.element).layout).toBe("overlay");
-    view.element.scrollTop = 500;
+    view.element.style.cssText = "position:absolute; width:1600px; height:600px; top:0; left:0";
+    await conditionPromise(() => lumine.scrollbars.getGeometry(view.viewport)?.canScrollVertically);
+    expect(lumine.scrollbars.getGeometry(view.viewport).layout).toBe("overlay");
+    const body = view.viewport.querySelector(".eml-body");
+    expect(body.clientWidth).toBeGreaterThan(1500);
+    const fileRow = view.header.querySelector(".eml-file");
+    const top = fileRow.getBoundingClientRect().top;
+    const before = body.getBoundingClientRect().top;
+    view.viewport.scrollTop = 500;
     expect(view.serialize().scrollTop).toBe(500);
+    expect(fileRow.getBoundingClientRect().top).toBe(top);
+    expect(body.getBoundingClientRect().top).toBe(before - 500);
+    view.toggleHeaders();
+    expect(view.viewport.scrollTop).toBe(500);
+    expect(view.header.querySelector(".eml-raw").hidden).toBe(false);
+    expect(view.header.querySelector(".eml-raw").clientHeight).toBeGreaterThan(0);
+    view.toggleHeaders();
+    expect(view.header.querySelector(".eml-raw").clientHeight).toBe(0);
+    expect(view.viewport.scrollTop).toBe(500);
+  });
+  it("limits the bar in a small split and scrolls long metadata separately", async () => {
+    const recipients = Array(80).fill("Design Team <team@example.org>").join(", ");
+    await fs.writeFile(file, "Subject: Long\nTo: " + recipients + "\n\n" + "Line\n".repeat(300));
+    const view = await open();
+    view.element.style.cssText = "position:absolute; width:320px; height:300px; top:0; left:0";
+    await conditionPromise(() => view.header.scrollHeight > view.header.clientHeight);
+    expect(view.viewport.clientHeight).toBeGreaterThanOrEqual(150);
+    expect(view.header.scrollWidth).toBeLessThanOrEqual(view.header.clientWidth);
+    view.header.scrollTop = 100;
+    expect(view.header.scrollTop).toBe(100);
+    expect(view.viewport.scrollTop).toBe(0);
   });
   it("opens a split beside the source and follows edits", async () => {
     const editor = await lumine.workspace.open(file, { opener: "text-editor" });
