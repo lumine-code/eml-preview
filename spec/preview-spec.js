@@ -219,6 +219,47 @@ describe("EML Preview", () => {
     await flushMicrotasks();
     expect(openLink).toHaveBeenCalledOnceWith("mailto:ana+review@example.org");
   });
+  it("copies only the clicked mailbox without selecting text or opening a mail app", async () => {
+    await fs.writeFile(
+      file,
+      [
+        "From: Ana Novak <ana+review@example.org>",
+        "To: Team: Sam <sam@example.org>, Jo Jones <jo@example.org>;",
+        "Cc: copy@example.org",
+        "Bcc: private@example.org",
+        "Reply-To: Replies <reply@example.org>",
+        "Content-Type: text/html; charset=UTF-8",
+        "",
+        '<a href="mailto:contact%2Btest@example.org?subject=Review&amp;cc=team@example.org"><b>Contact us</b></a>',
+        '<a href="https://example.org">Site</a>',
+      ].join("\r\n"),
+    );
+    const view = await open();
+    const command = "eml-preview:copy-email-address";
+    const write = spyOn(lumine.clipboard, "write");
+    const visit = spyOn(view, "visit");
+    const links = [...view.header.querySelectorAll(".eml-address a")];
+    links[0].focus();
+    view.element.ownerDocument.getSelection().removeAllRanges();
+    for (const target of [...links, view.viewport.querySelector("b")]) {
+      const menu = lumine.contextMenu.templateForElement(target);
+      expect(menu.find((item) => item.command === command)?.label).toBe("Copy Email Address");
+      expect(menu.some((item) => item.command === "core:copy")).toBe(false);
+      lumine.commands.dispatch(target, command);
+    }
+    expect(write.calls.allArgs()).toEqual([
+      ["ana+review@example.org"],
+      ["sam@example.org"],
+      ["jo@example.org"],
+      ["copy@example.org"],
+      ["private@example.org"],
+      ["reply@example.org"],
+      ["contact+test@example.org"],
+    ]);
+    expect(visit).not.toHaveBeenCalled();
+    expect(commands(view.header.querySelector("h1"))).not.toContain(command);
+    expect(commands(view.viewport.querySelector("a:last-of-type"))).not.toContain(command);
+  });
   it("uses live Lumine icons for virtual attachments and releases old rows", async () => {
     const view = await open();
     const title = view.header.querySelector(".eml-filename");

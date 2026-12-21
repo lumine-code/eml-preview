@@ -10,6 +10,7 @@
             { "label": "Open Source", "command": "eml-preview:open-source" },
             { "label": "Toggle Plain Text", "command": "eml-preview:toggle-plain-text" },
             { "label": "Toggle Headers", "command": "eml-preview:toggle-headers" },
+            { "label": "Copy Email Address", "command": "eml-preview:copy-email-address" },
             { "label": "Print…", "command": "eml-preview:print" },
             { "type": "separator" },
             { "label": "Open Attachment", "command": "eml-preview:open-attachment" },
@@ -25,6 +26,11 @@
     }
   ],
   "context-menu": {
+    ".eml-preview a[data-email-address]": [
+      { "type": "separator" },
+      { "label": "Copy Email Address", "command": "eml-preview:copy-email-address" },
+      { "type": "separator" }
+    ],
     ".eml-preview .eml-body img": [
       { "type": "separator" },
       { "label": "Copy Image", "command": "eml-preview:copy-image" },

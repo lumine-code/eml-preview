@@ -5,7 +5,7 @@ Read email messages and open or save their attachments.
 ## Features
 
 - **Preview**: uses the full pane width and keeps the subject, addresses, date and attachments visible as you scroll.
-- **Email links**: opens your mail application when you select a sender or recipient and confirm the address.
+- **Email links**: click a sender or recipient to compose a message, or right-click and choose Copy Email Address to copy the address without the display name.
 - **Message formats**: switches between the original HTML and plain text alternatives and shows quoted replies expanded by default.
 - **Privacy**: displays embedded raster images and blocks remote images until you request them. Sender styles, forms and scripts stay disabled.
 - **Attachments**: uses the editor’s file icons, opens supported files in the workspace and saves individual files or all attachments.
@@ -45,6 +45,10 @@ Commands available in `.eml-preview`:
 - `eml-preview:toggle-headers`: show or hide all original headers,
 - `eml-preview:save-all-attachments`: choose a destination folder for all attachments,
 - `eml-preview:print`: print the displayed message.
+
+Commands available in `.eml-preview a[data-email-address]`:
+
+- `eml-preview:copy-email-address`: copy the clicked email address without its display name or link parameters.
 
 Commands available in `.eml-preview .eml-file`:
 
