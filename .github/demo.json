@@ -2,12 +2,12 @@
   "title": "eml-preview",
   "description": "Open an attachment from the message bar or load blocked images on demand.",
   "recordedOn": "2026-12-21",
-  "sourceRevision": "68d07fabe40a13ec0de41a645bc730c1891f55d8",
+  "sourceRevision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
   "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "7ee23cd8206b43d98231b5597cd539ec929ff2bd6d722487c0685ac6c01b8df9",
+  "recipeHash": "60137baffeb5c44db32f1d844e82b099112ff7bb6ddac2a45eda09bb2de6e0d8",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -19,22 +19,22 @@
     "fontSize": 14,
     "themes": ["one-day-syntax", "one-day-ui"]
   },
-  "viewport": { "width": 940, "height": 590 },
+  "viewport": { "width": 940, "height": 630 },
   "cornerRadius": 10,
   "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
   "sources": {
     "editor": {
       "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
       "dirty": true,
-      "workingTreeHash": "544ca774d23627a4ee87c295567965dd8cd45613ce5844b409373d67a4535895"
+      "workingTreeHash": "0819ddba3ea33881123272ef747bffc55eff5f4807d7772f20805ba844ef42eb"
     },
     "package": {
-      "revision": "68d07fabe40a13ec0de41a645bc730c1891f55d8",
+      "revision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "eml-preview": {
-      "revision": "68d07fabe40a13ec0de41a645bc730c1891f55d8",
+      "revision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -60,8 +60,8 @@
       "file": "demo.png",
       "label": "Open an attachment from the message bar or load blocked images on demand.",
       "width": 940,
-      "height": 590,
-      "sha256": "685440a86d7299a28d27f88f94cf09afd1e4135210373c3cb173fc38bd0cc082"
+      "height": 630,
+      "sha256": "6e28e3543b96946430f6683a4452edf87b2f7187a54b370c999997855232fbe9"
     }
   ]
 }
