@@ -279,7 +279,7 @@ describe("EML Preview", () => {
     expect(view.message.attachments[0].name).toBe("plan-ł.pdf");
     const host = lumine.workspace.getWindowForElement(view.element);
     spyOn(host, "showOpenDialog").and.resolveTo({ filePaths: [dir] });
-    await view.saveAll();
+    await view.saveAttachments();
     expect(await fs.readFile(path.join(dir, "plan-ł.pdf"), "utf8")).toBe("%PDF-");
   });
   it("restores a serialized view and observes changes on disk", async () => {
@@ -306,13 +306,169 @@ describe("EML Preview", () => {
   });
   it("releases the temporary attachment when its last tab closes", async () => {
     const view = await open();
-    await view.openAttachment(view.message.attachments[0]);
+    view.header.querySelector(".eml-filename").click();
+    await conditionPromise(
+      () => lumine.workspace.getActivePaneItem() !== view,
+      "attachment opened",
+    );
     const item = lumine.workspace.getActivePaneItem();
     expect(item.getPath()).not.toBe(file);
     const target = item.getPath();
     expect(await fs.readFile(target, "utf8")).toContain("deck,3.20");
     await lumine.workspace.paneForItem(item).destroyItem(item);
     await conditionPromise(() => !require("node:fs").existsSync(target), "temporary file cleanup");
+  });
+  it("uses the right-clicked attachment for menu actions independently of focus", async () => {
+    const source = await fs.readFile(file, "utf8");
+    await fs.writeFile(
+      file,
+      source.replace(
+        "--review--",
+        [
+          "--review",
+          "Content-Type: text/plain",
+          'Content-Disposition: attachment; filename="second.txt"',
+          "",
+          "Second file",
+          "--review--",
+        ].join("\n"),
+      ),
+    );
+    const view = await open();
+    const rows = view.header.querySelectorAll(".eml-file");
+    expect(rows.length).toBe(2);
+    expect(view.header.querySelector(".eml-files .btn")).toBeNull();
+    rows[0].focus();
+    const target = rows[1].querySelector(".eml-muted");
+    const menu = lumine.contextMenu.templateForEvent({ target });
+    expect(menu.filter((row) => row.command).map((row) => row.command)).toEqual([
+      "eml-preview:open-attachment",
+      "eml-preview:save-attachment-as",
+      "eml-preview:save-all-attachments",
+    ]);
+    const host = lumine.workspace.getWindowForElement(view.element);
+    const savePath = path.join(dir, "saved.txt");
+    const show = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: savePath });
+    lumine.commands.dispatch(target, "eml-preview:save-attachment-as");
+    expect(show).toHaveBeenCalledOnceWith({ defaultPath: "second.txt" });
+    await conditionPromise(() => require("node:fs").existsSync(savePath), "saved attachment");
+    expect((await fs.readFile(savePath, "utf8")).trim()).toBe("Second file");
+    const openFile = spyOn(view, "openAttachment");
+    lumine.commands.dispatch(target, "eml-preview:open-attachment");
+    expect(openFile).toHaveBeenCalledOnceWith(view.message.attachments[1]);
+    view.toggleText();
+    lumine.commands.dispatch(target, "eml-preview:open-attachment");
+    expect(openFile).toHaveBeenCalledTimes(1);
+  });
+  it("offers saving for unsupported attachment types without executing them", async () => {
+    const source = await fs.readFile(file, "utf8");
+    await fs.writeFile(file, source.replaceAll("survey.csv", "program.exe"));
+    const view = await open();
+    const host = lumine.workspace.getWindowForElement(view.element);
+    const save = spyOn(host, "showSaveDialog").and.resolveTo({ canceled: true });
+    const row = view.header.querySelector(".eml-file");
+    const openFile = spyOn(view, "openAttachment");
+    lumine.commands.dispatch(row, "eml-preview:open-attachment");
+    row.click();
+    expect(openFile).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledOnceWith({ defaultPath: "program.exe" });
+  });
+  it("loads remote images only on request, reuses them in this message and retries failures", async () => {
+    const https = require("node:https");
+    const { Readable } = require("node:stream");
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    );
+    let fail = true;
+    const get = spyOn(https, "get").and.callFake((url, options, resolve) => {
+      const response = Readable.from([png]);
+      response.statusCode = fail ? 404 : 200;
+      response.headers = { "content-type": "image/png" };
+      resolve(response);
+      return response;
+    });
+    const source = await fs.readFile(file, "utf8");
+    await fs.writeFile(
+      file,
+      source.replace(
+        "<p>Hello team,</p>",
+        '<img src="https://example.org/a.png" alt="Logo"><img src="https://example.org/a.png">',
+      ),
+    );
+    const view = await open();
+    expect(get).not.toHaveBeenCalled();
+    const load = view.header.querySelector(".eml-load-images");
+    expect(load.textContent).toBe("Load images");
+    load.click();
+    await conditionPromise(() => load.textContent === "Retry", "retry action", 1700);
+    expect(get).toHaveBeenCalledTimes(1);
+    fail = false;
+    load.click();
+    await conditionPromise(
+      () => !view.header.querySelector(".eml-notice"),
+      "remote image decode",
+      1700,
+    );
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(view.viewport.querySelectorAll('img[src^="data:image/png"]').length).toBe(2);
+    expect(view.viewport.querySelector("img").alt).toBe("Logo");
+    view.toggleText();
+    view.toggleText();
+    expect(view.viewport.querySelectorAll("img").length).toBe(2);
+    expect(get).toHaveBeenCalledTimes(2);
+    view.reload();
+    await view.ready;
+    expect(view.viewport.querySelector("img")).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+  it("does not offer to load images from local files, private hosts or invalid sources", async () => {
+    const images = [
+      "file:///logo.png",
+      "http://127.0.0.1/logo",
+      "https://[::1]/",
+      "http://printer.local/",
+      "cid:missing",
+      "https://user:pass@example.org/",
+    ];
+    await fs.writeFile(
+      file,
+      "Subject: Unavailable\nContent-Type: text/html\n\n" +
+        images.map((src) => '<img src="' + src + '">').join(""),
+    );
+    const view = await open();
+    expect(view.header.querySelector(".eml-notice").textContent).toContain("6 images blocked");
+    expect(view.header.querySelector(".eml-load-images")).toBeNull();
+  });
+  it("checks remote destinations again after redirects and rejects private DNS answers", async () => {
+    const https = require("node:https");
+    const dns = require("node:dns");
+    const { Readable } = require("node:stream");
+    const get = spyOn(https, "get").and.callFake((_url, _options, resolve) => {
+      const response = Readable.from([]);
+      response.statusCode = 302;
+      response.headers = { location: "https://127.0.0.1/image" };
+      resolve(response);
+      return response;
+    });
+    await fs.writeFile(
+      file,
+      'Subject: Remote\nContent-Type: text/html\n\n<img src="https://example.org/a.png">',
+    );
+    const view = await open();
+    const load = view.header.querySelector(".eml-load-images");
+    load.click();
+    await conditionPromise(() => load.textContent === "Retry", "rejected redirect");
+    expect(get).toHaveBeenCalledTimes(1);
+    const options = get.calls.first().args[1];
+    expect(options.agent).toBe(false);
+    expect(options.headers).toBeUndefined();
+    spyOn(dns, "lookup").and.callFake((_host, _options, done) =>
+      done(null, [{ address: "192.168.1.1", family: 4 }]),
+    );
+    const error = await new Promise((resolve) => options.lookup("example.org", {}, resolve));
+    expect(error.message).toContain("Local");
+    expect(view.viewport.querySelector("img")).toBeNull();
   });
   it("retires open views and registrations on deactivation", async () => {
     const view = await open();

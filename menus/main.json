@@ -10,14 +10,24 @@
             { "label": "Open Source", "command": "eml-preview:open-source" },
             { "label": "Toggle Plain Text", "command": "eml-preview:toggle-plain-text" },
             { "label": "Toggle Headers", "command": "eml-preview:toggle-headers" },
-            { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
-            { "label": "Print…", "command": "eml-preview:print" }
+            { "label": "Print…", "command": "eml-preview:print" },
+            { "type": "separator" },
+            { "label": "Open Attachment", "command": "eml-preview:open-attachment" },
+            { "label": "Save Attachment As…", "command": "eml-preview:save-attachment-as" },
+            { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" }
           ]
         }
       ]
     }
   ],
   "context-menu": {
+    ".eml-preview .eml-file": [
+      { "type": "separator" },
+      { "label": "Open", "command": "eml-preview:open-attachment" },
+      { "label": "Save As…", "command": "eml-preview:save-attachment-as" },
+      { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
+      { "type": "separator" }
+    ],
     ".eml-preview": [
       { "type": "separator" },
       { "label": "Copy", "command": "core:copy" },

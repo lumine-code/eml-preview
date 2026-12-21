@@ -28,6 +28,7 @@ Content-Type: text/html; charset=UTF-8
 <tr><td>Deck width</td><td>3.20 m</td><td>Confirmed</td></tr>
 <tr><td>Railing height</td><td>1.30 m</td><td>For review</td></tr></table>
 <p>Thanks,<br>Ana</p>
+<img src="https://example.org/images/studio.png">
 <blockquote>Can we review the revised drawings this week?</blockquote>
 --message--
 --review

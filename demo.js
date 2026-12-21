@@ -10,7 +10,7 @@ module.exports = {
     {
       id: "message",
       file: "demo.png",
-      caption: "The message bar keeps recipients and attachments above the scrollable email.",
+      caption: "Open an attachment from the message bar or load blocked images on demand.",
       async run({ state }) {
         state.view.focus();
       },
@@ -18,6 +18,7 @@ module.exports = {
         return (
           !!state.view.element.querySelector(".eml-body table") &&
           !!state.view.element.querySelector(".eml-file .mi-icon") &&
+          !!state.view.element.querySelector(".eml-load-images") &&
           !!state.view.element.querySelector(".eml-address a")
         );
       },
