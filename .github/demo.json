@@ -1,13 +1,13 @@
 {
   "title": "eml-preview",
-  "description": "An email with a survey table, a collapsed reply and an attached file.",
+  "description": "The message bar keeps recipients and attachments above the scrollable email.",
   "recordedOn": "2026-12-21",
-  "sourceRevision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+  "sourceRevision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
   "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "7d812871baf830c95091166f3e557c19b8fa808037a848d468016287c22fdae0",
+  "recipeHash": "52aba17deef8c5435f85df188cfaa82901ec9eb7b9d17d21163ad3054395a302",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -19,22 +19,27 @@
     "fontSize": 14,
     "themes": ["one-day-syntax", "one-day-ui"]
   },
-  "viewport": { "width": 940, "height": 785 },
+  "viewport": { "width": 940, "height": 590 },
   "cornerRadius": 10,
   "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
   "sources": {
     "editor": {
       "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
       "dirty": true,
-      "workingTreeHash": "6623788c32ee88a7f2216573d4faaef6d07f3f5309e7ba51b0ab5c25b5b4c7ce"
+      "workingTreeHash": "0b54fe140ad8d336695b8738f75b2602e5ba804ce864e1a8f08aa48887b869f4"
     },
     "package": {
-      "revision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+      "revision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "eml-preview": {
-      "revision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+      "revision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "more-icons": {
+      "revision": "2c2aa9290c46e587936f5dec977afe6e3a226ab1",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -53,10 +58,10 @@
   "images": [
     {
       "file": "demo.png",
-      "label": "An email with a survey table, a collapsed reply and an attached file.",
+      "label": "The message bar keeps recipients and attachments above the scrollable email.",
       "width": 940,
-      "height": 785,
-      "sha256": "3dd4520f63f0303d583130d061826213659d6139b0820088a819628b0c61c291"
+      "height": 590,
+      "sha256": "390b5205acd19c16097b04d97d46443c060660a9597df5ce02b5f1e98dcd0a24"
     }
   ]
 }
