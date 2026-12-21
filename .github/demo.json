@@ -2,12 +2,12 @@
   "title": "eml-preview",
   "description": "Open an attachment from the message bar or load blocked images on demand.",
   "recordedOn": "2026-12-21",
-  "sourceRevision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
+  "sourceRevision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
   "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "60137baffeb5c44db32f1d844e82b099112ff7bb6ddac2a45eda09bb2de6e0d8",
+  "recipeHash": "fc040e929c0ac478c1c49f4b462ddddba751dbfdfe6824abe8424fad58a7b4b2",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -26,15 +26,15 @@
     "editor": {
       "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
       "dirty": true,
-      "workingTreeHash": "0819ddba3ea33881123272ef747bffc55eff5f4807d7772f20805ba844ef42eb"
+      "workingTreeHash": "5e2af5e179e35fd7bdfb3eb22502a9b410ac2254126502f3d806475d49408cf7"
     },
     "package": {
-      "revision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
+      "revision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "eml-preview": {
-      "revision": "697efa3b11fc6c0a01cb2d2eb4148d7189cac7f3",
+      "revision": "59fca3086738a4d1c2fe7fad382033e953dfab36",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -61,7 +61,7 @@
       "label": "Open an attachment from the message bar or load blocked images on demand.",
       "width": 940,
       "height": 630,
-      "sha256": "6e28e3543b96946430f6683a4452edf87b2f7187a54b370c999997855232fbe9"
+      "sha256": "00b2ba1cd8ff120913fd6438b160c63c650862d49fe677e104e9f9101b8764f9"
     }
   ]
 }
