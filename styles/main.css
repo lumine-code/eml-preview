@@ -111,12 +111,12 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.eml-preview .eml-file:hover,
-.eml-preview .eml-file:focus-visible {
-  background: var(--background-color-highlight);
+.eml-preview .eml-file:hover {
+  background-color: color-mix(in srgb, var(--text-color) 6%, transparent);
 }
-.eml-preview .eml-file:hover .eml-filename {
-  text-decoration: underline;
+.eml-preview .eml-file:focus-visible {
+  outline: 1px solid var(--text-color-info);
+  outline-offset: 1px;
 }
 .eml-preview .eml-notice {
   display: block;
