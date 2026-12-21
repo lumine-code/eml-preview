@@ -260,6 +260,67 @@ describe("EML Preview", () => {
     expect(commands(view.header.querySelector("h1"))).not.toContain(command);
     expect(commands(view.viewport.querySelector("a:last-of-type"))).not.toContain(command);
   });
+  it("copies the clicked web address separately from its label and confirms browser opens", async () => {
+    await fs.writeFile(
+      file,
+      [
+        "Subject: Web",
+        "Content-Type: text/html; charset=utf-8",
+        "",
+        '<a href="https://example.org/first">First</a>',
+        '<a href="https://example.org/report?lang=pl&amp;item=2#files">View <b>report</b></a>',
+        '<a href="mailto:ana@example.org">Ana</a>',
+        '<a href="file:///private.txt">File</a>',
+        '<a href="https://user:pass@example.org/">Credentials</a>',
+      ].join("\n"),
+    );
+    const view = await open();
+    const [first, second, ...other] = view.viewport.querySelectorAll("a");
+    const target = second.querySelector("b");
+    first.focus();
+    const host = lumine.workspace.getWindowForElement(view.element);
+    const confirm = spyOn(host, "confirm").and.resolveTo(0);
+    const external = spyOn(lumine.shell, "openExternal").and.resolveTo();
+    const write = spyOn(lumine.clipboard, "write");
+    const url = "https://example.org/report?lang=pl&item=2#files";
+    const menu = lumine.contextMenu.templateForElement(target);
+    expect(menu.find((item) => item.command === "eml-preview:copy-link-address")?.label).toBe(
+      "Copy Link Address",
+    );
+    expect(commands(target).slice(0, 3)).toEqual([
+      "eml-preview:open-link-in-browser",
+      "eml-preview:copy-link-address",
+      "eml-preview:copy-link-text",
+    ]);
+    for (const link of other) expect(commands(link)).not.toContain("eml-preview:copy-link-address");
+    lumine.commands.dispatch(target, "eml-preview:copy-link-address");
+    lumine.commands.dispatch(target, "eml-preview:copy-link-text");
+    expect(write.calls.allArgs()).toEqual([[url], ["View report"]]);
+    expect(confirm).not.toHaveBeenCalled();
+    lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
+    await flushMicrotasks();
+    expect(confirm.calls.mostRecent().args[0].detail).toBe(url);
+    expect(external).not.toHaveBeenCalled();
+    confirm.and.resolveTo(1);
+    lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
+    await flushMicrotasks();
+    expect(external).toHaveBeenCalledOnceWith(url);
+  });
+  it("recognizes plain text URLs in quoted replies and leaves punctuation outside", async () => {
+    await fs.writeFile(
+      file,
+      "Subject: Text\n\nVisit https://example.org.\n> See (http://example.org/note?x=3#part).\n> Skip https://user:pass@example.org.",
+    );
+    const view = await open();
+    const links = view.viewport.querySelectorAll("a");
+    expect(links.length).toBe(2);
+    expect(links[0].textContent).toBe("https://example.org");
+    expect(commands(links[0])).not.toContain("eml-preview:copy-link-text");
+    expect(links[1].closest("blockquote")).toBeTruthy();
+    const write = spyOn(lumine.clipboard, "write");
+    lumine.commands.dispatch(links[1], "eml-preview:copy-link-address");
+    expect(write).toHaveBeenCalledOnceWith("http://example.org/note?x=3#part");
+  });
   it("uses live Lumine icons for virtual attachments and releases old rows", async () => {
     const view = await open();
     const title = view.header.querySelector(".eml-filename");
@@ -389,6 +450,7 @@ describe("EML Preview", () => {
     const subject = view.header.querySelector("h1");
     expect(view.header.querySelector("button:not(.eml-file):not(.eml-load-images)")).toBeNull();
     expect(commands(subject)).toEqual([
+      "eml-preview:copy-subject",
       "core:select-all",
       "eml-preview:open-source",
       "eml-preview:toggle-plain-text",
@@ -396,6 +458,9 @@ describe("EML Preview", () => {
       "eml-preview:save-all-attachments",
       "eml-preview:print",
     ]);
+    const write = spyOn(lumine.clipboard, "write");
+    lumine.commands.dispatch(subject, "eml-preview:copy-subject");
+    expect(write).toHaveBeenCalledOnceWith("Riverside footbridge review");
     const bodyCommands = ["core:select-all", "eml-preview:print"];
     expect(commands(view.viewport.querySelector("td"))).toEqual(bodyCommands);
     expect(commands(view.viewport)).toEqual(bodyCommands);
@@ -460,6 +525,9 @@ describe("EML Preview", () => {
     const view = await open();
     const images = view.viewport.querySelectorAll("img");
     expect(images.length).toBe(2);
+    expect(commands(images[1])).toContain("eml-preview:copy-link-address");
+    expect(commands(images[1])).not.toContain("eml-preview:copy-link-text");
+    expect(commands(images[1])).not.toContain("eml-preview:copy-image-address");
     for (const image of images) expectDragBlocked(image);
     const visit = spyOn(view, "visit");
     images[1].click();
@@ -650,9 +718,13 @@ describe("EML Preview", () => {
     const menu = lumine.contextMenu.templateForEvent({ target });
     expect(menu.filter((row) => row.command).map((row) => row.command)).toEqual([
       "eml-preview:open-attachment",
+      "eml-preview:copy-file-name",
       "eml-preview:save-attachment-as",
       "eml-preview:save-all-attachments",
     ]);
+    const write = spyOn(lumine.clipboard, "write");
+    lumine.commands.dispatch(target, "eml-preview:copy-file-name");
+    expect(write).toHaveBeenCalledOnceWith("second.txt");
     const host = lumine.workspace.getWindowForElement(view.element);
     const savePath = path.join(dir, "saved.txt");
     const show = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: savePath });
@@ -724,6 +796,11 @@ describe("EML Preview", () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect(view.viewport.querySelectorAll('img[src^="data:image/png"]').length).toBe(2);
     expect(view.viewport.querySelector("img").alt).toBe("Logo");
+    const write = spyOn(lumine.clipboard, "write");
+    const image = view.viewport.querySelector("img");
+    expect(commands(image)).toContain("eml-preview:copy-image-address");
+    lumine.commands.dispatch(image, "eml-preview:copy-image-address");
+    expect(write).toHaveBeenCalledOnceWith("https://example.org/a.png");
     for (const image of view.viewport.querySelectorAll("img")) expectDragBlocked(image);
     view.toggleText();
     view.toggleText();

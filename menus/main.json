@@ -10,15 +10,22 @@
             { "label": "Open Source", "command": "eml-preview:open-source" },
             { "label": "Toggle Plain Text", "command": "eml-preview:toggle-plain-text" },
             { "label": "Toggle Headers", "command": "eml-preview:toggle-headers" },
-            { "label": "Copy Email Address", "command": "eml-preview:copy-email-address" },
+            { "label": "Copy Subject", "command": "eml-preview:copy-subject" },
             { "label": "Print…", "command": "eml-preview:print" },
             { "type": "separator" },
+            { "label": "Open Link in Browser…", "command": "eml-preview:open-link-in-browser" },
+            { "label": "Copy Link Address", "command": "eml-preview:copy-link-address" },
+            { "label": "Copy Link Text", "command": "eml-preview:copy-link-text" },
+            { "label": "Copy Email Address", "command": "eml-preview:copy-email-address" },
+            { "type": "separator" },
             { "label": "Open Attachment", "command": "eml-preview:open-attachment" },
+            { "label": "Copy File Name", "command": "eml-preview:copy-file-name" },
             { "label": "Save Attachment As…", "command": "eml-preview:save-attachment-as" },
             { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
             { "type": "separator" },
             { "label": "Open in Image Editor", "command": "eml-preview:open-in-image-editor" },
             { "label": "Copy Image", "command": "eml-preview:copy-image" },
+            { "label": "Copy Image Address", "command": "eml-preview:copy-image-address" },
             { "label": "Save Image As…", "command": "eml-preview:save-image-as" }
           ]
         }
@@ -26,6 +33,17 @@
     }
   ],
   "context-menu": {
+    ".eml-preview .eml-body a[data-link-address]": [
+      { "type": "separator" },
+      { "label": "Open Link in Browser…", "command": "eml-preview:open-link-in-browser" },
+      { "label": "Copy Link Address", "command": "eml-preview:copy-link-address" },
+      { "type": "separator" }
+    ],
+    ".eml-preview .eml-head .eml-subject": [
+      { "type": "separator" },
+      { "label": "Copy Subject", "command": "eml-preview:copy-subject" },
+      { "type": "separator" }
+    ],
     ".eml-preview a[data-email-address]": [
       { "type": "separator" },
       { "label": "Copy Email Address", "command": "eml-preview:copy-email-address" },
@@ -40,6 +58,7 @@
     ".eml-preview .eml-file": [
       { "type": "separator" },
       { "label": "Open", "command": "eml-preview:open-attachment" },
+      { "label": "Copy File Name", "command": "eml-preview:copy-file-name" },
       { "label": "Save As…", "command": "eml-preview:save-attachment-as" },
       { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
       { "type": "separator" }

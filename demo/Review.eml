@@ -23,7 +23,7 @@ before our Thursday site visit.
 Content-Type: text/html; charset=UTF-8
 
 <p>Hello team,</p>
-<p>The river survey is complete. Please check the <strong>deck and railing dimensions</strong> before our Thursday site visit.</p>
+<p>The <a href="https://example.org/survey">river survey</a> is complete. Please check the <strong>deck and railing dimensions</strong> before our Thursday site visit.</p>
 <table><tr><th>Element</th><th>Dimension</th><th>Status</th></tr>
 <tr><td>Deck width</td><td>3.20 m</td><td>Confirmed</td></tr>
 <tr><td>Railing height</td><td>1.30 m</td><td>For review</td></tr></table>

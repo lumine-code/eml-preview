@@ -6,6 +6,7 @@ Read email messages and open or save their attachments.
 
 - **Preview**: uses the full pane width and keeps the subject, addresses, date and attachments visible as you scroll.
 - **Email links**: click a sender or recipient to compose a message, or right-click and choose Copy Email Address to copy the address without the display name.
+- **Web links**: open links in a browser or copy their destination and displayed text separately.
 - **Message formats**: switches between the original HTML and plain text alternatives and shows quoted replies expanded by default.
 - **Privacy**: displays embedded raster images and blocks remote images until you request them. Sender styles, forms and scripts stay disabled.
 - **Attachments**: uses the editor’s file icons, opens supported files in the workspace and saves individual files or all attachments.
@@ -24,6 +25,8 @@ To install `eml-preview` search for it in the Install pane of the Lumine setting
 Open an `.eml` file to read it. Right-click the message bar to switch between HTML and plain text, show the full headers, open the source or save all attachments. Both the bar and the body offer printing. Select All applies to the clicked area. Copy appears when that area contains a selection. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
 
 Click the vertical line beside a quoted reply to collapse it. Click Quoted message to expand it again.
+
+Right-click a web link and choose Copy Link Address to copy the full URL without opening it. Copy Link Text appears when the label differs from the URL. The preview also recognizes HTTP and HTTPS addresses in plain text and quoted replies.
 
 Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Save dialogs start in the folder containing the message. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 
@@ -50,15 +53,27 @@ Commands available in `.eml-preview a[data-email-address]`:
 
 - `eml-preview:copy-email-address`: copy the clicked email address without its display name or link parameters.
 
+Commands available in `.eml-preview .eml-body a[data-link-address]`:
+
+- `eml-preview:open-link-in-browser`: confirm and open the destination in the default browser,
+- `eml-preview:copy-link-address`: copy the destination URL,
+- `eml-preview:copy-link-text`: copy the displayed link text.
+
+Commands available in `.eml-preview .eml-head .eml-subject`:
+
+- `eml-preview:copy-subject`: copy the message subject.
+
 Commands available in `.eml-preview .eml-file`:
 
 - `eml-preview:open-attachment`: open the selected attachment in the workspace,
+- `eml-preview:copy-file-name`: copy the attachment name,
 - `eml-preview:save-attachment-as`: save the selected attachment to a chosen location.
 
 Commands available in `.eml-preview .eml-body img`:
 
 - `eml-preview:open-in-image-editor`: edit the clicked image in a temporary tab,
 - `eml-preview:copy-image`: copy the clicked image to the clipboard,
+- `eml-preview:copy-image-address`: copy the original URL of a downloaded image,
 - `eml-preview:save-image-as`: save the clicked image to a chosen location.
 
 ## Customization
