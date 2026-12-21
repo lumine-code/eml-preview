@@ -168,11 +168,40 @@
 .eml-preview .eml-body th {
   background: var(--background-color-highlight);
 }
-.eml-preview .eml-body blockquote {
+.eml-preview .eml-body details {
+  position: relative;
   margin: 0.5em 0;
-  border-left: 1px solid color-mix(in srgb, var(--base-border-color) 65%, transparent);
-  padding: 0 0 0 1em;
+}
+.eml-preview .eml-body blockquote {
+  display: flow-root;
+  margin: 0;
+  border: none;
+  padding: 0;
+  padding-inline-start: 1em;
   font-size: inherit;
+}
+/* Keep the native disclosure control, with a wider hit area than the rule. */
+.eml-preview .eml-body details[open] > summary {
+  display: block;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.5em;
+  width: 1em;
+  list-style: none;
+}
+.eml-preview .eml-body details[open] > summary > span {
+  display: none;
+}
+.eml-preview .eml-body details[open] > summary::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--base-border-color) 65%, transparent);
+}
+.eml-preview .eml-body details[open] > summary:is(:hover, :focus-visible)::before {
+  background-color: var(--text-color-subtle);
 }
 .eml-preview .eml-body summary,
 .eml-preview .eml-address a,

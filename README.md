@@ -6,7 +6,7 @@ Read email messages and open or save their attachments.
 
 - **Preview**: uses the full pane width and keeps the subject, addresses, date and attachments visible as you scroll.
 - **Email links**: opens your mail application when you select a sender or recipient and confirm the address.
-- **Message formats**: switches between the original HTML and plain text alternatives and folds quoted replies.
+- **Message formats**: switches between the original HTML and plain text alternatives and shows quoted replies expanded by default.
 - **Privacy**: displays embedded raster images and blocks remote images until you request them. Sender styles, forms and scripts stay disabled.
 - **Attachments**: uses the editor’s file icons, opens supported files in the workspace and saves individual files or all attachments.
 - **Source**: shows the original headers and follows edits in a separate text editor.
@@ -21,6 +21,8 @@ To install `eml-preview` search for it in the Install pane of the Lumine setting
 ## Reading messages
 
 Open an `.eml` file to read it. Right-click the message bar to switch between HTML and plain text, show the full headers, open the source or save all attachments. Both the bar and the body offer printing. Select All applies to the clicked area. Copy appears when that area contains a selection. Install `language-eml` separately for syntax highlighting and folding. HTML uses the editor theme. External web and email links require confirmation.
+
+Click the vertical line beside a quoted reply to collapse it. Click Quoted message to expand it again.
 
 Click an attachment to open a PDF, attached message, plain text, CSV, JSON or common raster image in a temporary workspace file. Other file types prompt for a save location. Right-click a file for Open, Save As or Save All Attachments. Saving all adds a numeric suffix to duplicate names. The preview accepts messages up to 96 MiB, up to 500 attachments and up to four million characters of decoded body text.
 

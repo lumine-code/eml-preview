@@ -154,7 +154,7 @@ describe("EML Preview", () => {
     const view = await open();
     expect(view.element.querySelector("h1").textContent).toBe("Riverside footbridge review");
     expect(view.element.querySelectorAll("td").length).toBe(6);
-    expect(view.element.querySelector("details").open).toBe(false);
+    expect(view.element.querySelector("details").open).toBe(true);
     expect(view.getMetadata()[0].rows[1].value).toBe(1);
     expect(view.message.attachments[0].content.toString()).toContain("deck,3.20");
     expect(getComputedStyle(view.header.querySelector(".eml-raw")).display).toBe("none");
@@ -164,6 +164,47 @@ describe("EML Preview", () => {
     expect(editor.getText()).toContain("multipart/mixed");
     expect(view.editor).toBe(editor);
   });
+  it("uses the indentation line to fold expanded quotes in both formats", async () => {
+    const view = await open();
+    view.element.style.cssText = "position:absolute; width:800px; height:800px; top:0; left:0";
+    for (const plain of [false, true]) {
+      if (plain) view.toggleText();
+      const details = view.viewport.querySelector("details");
+      const summary = details.querySelector("summary");
+      const label = summary.querySelector("span");
+      const quote = details.querySelector("blockquote");
+      expect(details.open).toBe(true);
+      expect(getComputedStyle(label).display).toBe("none");
+      expect(summary.offsetHeight).toBe(quote.offsetHeight);
+      expect(summary.offsetHeight).toBeGreaterThan(0);
+      expect(getComputedStyle(summary, "::before").width).toBe("1px");
+      quote.click();
+      expect(details.open).toBe(true);
+      summary.click();
+      expect(details.open).toBe(false);
+      expect(label.getBoundingClientRect().width).toBeGreaterThan(0);
+      label.click();
+      expect(details.open).toBe(true);
+      expect(getComputedStyle(label).display).toBe("none");
+    }
+  });
+  it("folds a nested quote independently from its parent", async () => {
+    await fs.writeFile(
+      file,
+      "Subject: Replies\nContent-Type: text/html\n\n<blockquote>One<blockquote>Two</blockquote></blockquote>",
+    );
+    const view = await open();
+    const [outer, inner] = view.viewport.querySelectorAll("details");
+    expect(outer.open && inner.open).toBe(true);
+    inner.querySelector("summary").click();
+    expect(outer.open).toBe(true);
+    expect(inner.open).toBe(false);
+    outer.querySelector("summary").click();
+    expect(outer.open).toBe(false);
+    outer.querySelector("summary").click();
+    expect(inner.open).toBe(false);
+  });
+
   function commands(target) {
     return lumine.contextMenu
       .templateForElement(target)

@@ -12,7 +12,6 @@ module.exports = {
       file: "demo.png",
       caption: "Open an attachment from the message bar or load blocked images on demand.",
       async run({ state }) {
-        state.view.viewport.querySelector("summary").click();
         state.view.focus();
       },
       ready({ state }) {
