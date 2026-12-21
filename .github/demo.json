@@ -1,0 +1,62 @@
+{
+  "title": "eml-preview",
+  "description": "An email with a survey table, a collapsed reply and an attached file.",
+  "recordedOn": "2026-12-21",
+  "sourceRevision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+  "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+  "mode": "normal",
+  "fontSettings": "default",
+  "scenario": "demo.js",
+  "recipeHash": "7d812871baf830c95091166f3e557c19b8fa808037a848d468016287c22fdae0",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "electron": "45.8.2",
+    "chrome": "156.0.8078.159",
+    "devicePixelRatio": 1,
+    "locale": "en-GB",
+    "fontFamily": "Fira Code, Menlo, DejaVu Sans Mono, Consolas, monospace",
+    "fontSize": 14,
+    "themes": ["one-day-syntax", "one-day-ui"]
+  },
+  "viewport": { "width": 940, "height": 785 },
+  "cornerRadius": 10,
+  "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
+  "sources": {
+    "editor": {
+      "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
+      "dirty": true,
+      "workingTreeHash": "6623788c32ee88a7f2216573d4faaef6d07f3f5309e7ba51b0ab5c25b5b4c7ce"
+    },
+    "package": {
+      "revision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "eml-preview": {
+      "revision": "1db3b37b00fb8980a08b189f5bb73c6e39253d35",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "one-theme": {
+      "revision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "Review.eml",
+      "sha256": "69881d024a714b66397c9bbba837e08cee16b14b8e368424e9e475250abedf48"
+    }
+  ],
+  "images": [
+    {
+      "file": "demo.png",
+      "label": "An email with a survey table, a collapsed reply and an attached file.",
+      "width": 940,
+      "height": 785,
+      "sha256": "3dd4520f63f0303d583130d061826213659d6139b0820088a819628b0c61c291"
+    }
+  ]
+}

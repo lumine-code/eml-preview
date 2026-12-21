@@ -11,6 +11,8 @@ Read email messages and open or save their attachments.
 - **Source**: shows the original headers and follows edits in a separate text editor.
 - **Printing**: prints the displayed message without the surrounding editor controls.
 
+![An email with a survey table, a collapsed reply and an attached file.](.github/demo.png)
+
 ## Installation
 
 To install `eml-preview` search for it in the Install pane of the Lumine settings, or run the command `lumine --install lumine-code/eml-preview`.
