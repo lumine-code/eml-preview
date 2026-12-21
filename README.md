@@ -12,7 +12,7 @@ Read email messages and open or save their attachments.
 - **Source**: shows the original headers and follows edits in a separate text editor.
 - **Printing**: prints the displayed message without the surrounding editor controls.
 
-![The message bar keeps recipients and attachments above the scrollable email.](.github/demo.png)
+![Open an attachment from the message bar or load blocked images on demand.](.github/demo.png)
 
 ## Installation
 

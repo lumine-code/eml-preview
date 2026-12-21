@@ -1,13 +1,13 @@
 {
   "title": "eml-preview",
-  "description": "The message bar keeps recipients and attachments above the scrollable email.",
+  "description": "Open an attachment from the message bar or load blocked images on demand.",
   "recordedOn": "2026-12-21",
-  "sourceRevision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
+  "sourceRevision": "e00247d8ef500e4071561cb4d3324408c816b2eb",
   "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "52aba17deef8c5435f85df188cfaa82901ec9eb7b9d17d21163ad3054395a302",
+  "recipeHash": "7ee23cd8206b43d98231b5597cd539ec929ff2bd6d722487c0685ac6c01b8df9",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -26,15 +26,15 @@
     "editor": {
       "revision": "deda9cbe155b68d1db429654ae758490dae8e6e6",
       "dirty": true,
-      "workingTreeHash": "0b54fe140ad8d336695b8738f75b2602e5ba804ce864e1a8f08aa48887b869f4"
+      "workingTreeHash": "5027bc9ff2d10182d6a9a2bc96bccd7db5c30b2fc33e15f93d2633c53bbddc75"
     },
     "package": {
-      "revision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
+      "revision": "e00247d8ef500e4071561cb4d3324408c816b2eb",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "eml-preview": {
-      "revision": "59a2687ad1c18b1e0910746eb28281b166484ccf",
+      "revision": "e00247d8ef500e4071561cb4d3324408c816b2eb",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -52,16 +52,16 @@
   "fixtures": [
     {
       "file": "Review.eml",
-      "sha256": "69881d024a714b66397c9bbba837e08cee16b14b8e368424e9e475250abedf48"
+      "sha256": "647258bc9727cb741358a96545525e18fcc2d57f33c96f0f3e4043241e2962be"
     }
   ],
   "images": [
     {
       "file": "demo.png",
-      "label": "The message bar keeps recipients and attachments above the scrollable email.",
+      "label": "Open an attachment from the message bar or load blocked images on demand.",
       "width": 940,
       "height": 590,
-      "sha256": "390b5205acd19c16097b04d97d46443c060660a9597df5ce02b5f1e98dcd0a24"
+      "sha256": "587f54ad4fb54b213579783c98699ada0600b7070f4718c28a989ff6196ca480"
     }
   ]
 }
