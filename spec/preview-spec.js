@@ -23,6 +23,38 @@ describe("EML Preview", () => {
     return view;
   }
 
+  it("aligns each address field on its own row even in a wide pane", async () => {
+    await fs.writeFile(
+      file,
+      [
+        "From: Ana <ana@example.org>",
+        "To: Rui <rui@example.org>, Ari <ari@example.org>",
+        "Cc: team@example.org",
+        "Bcc: review@example.org",
+        "Reply-To: reply@example.org",
+        "",
+        "Message",
+      ].join("\n"),
+    );
+    const view = await open();
+    view.element.style.cssText = "position:absolute; width:1600px; height:600px; top:0; left:0";
+    const fields = [...view.header.querySelectorAll(".eml-field")];
+    expect(fields.map((field) => field.firstElementChild.textContent.trim())).toEqual([
+      "From",
+      "To",
+      "Cc",
+      "Bcc",
+      "Reply to",
+    ]);
+    const values = fields.map((field) =>
+      field.querySelector(".eml-address").getBoundingClientRect(),
+    );
+    expect(values[0].width).toBeGreaterThan(0);
+    for (let i = 1; i < values.length; i++) {
+      expect(values[i].top).toBeGreaterThanOrEqual(values[i - 1].bottom);
+      expect(values[i].left).toBe(values[0].left);
+    }
+  });
   it("uses the default path opener and keeps the text editor available", async () => {
     const choices = lumine.workspace.getAvailablePathOpeners(file);
     expect(choices[0].id).toBe("eml-preview");

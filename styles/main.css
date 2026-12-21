@@ -40,7 +40,6 @@
 }
 .eml-preview .eml-line,
 .eml-preview .eml-meta,
-.eml-preview .eml-addresses,
 .eml-preview .eml-actions,
 .eml-preview .eml-files,
 .eml-preview .eml-file-list,
@@ -74,8 +73,22 @@
   align-items: baseline;
 }
 .eml-preview .eml-addresses {
-  column-gap: var(--eml-inset);
-  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--ui-spacing);
+  flex: 1 1 18em;
+  min-width: 0;
+}
+.eml-preview .eml-field {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+.eml-preview .eml-field .eml-muted {
+  white-space: nowrap;
+}
+.eml-preview time {
+  margin-left: auto;
 }
 .eml-preview .eml-actions,
 .eml-preview .eml-file {
