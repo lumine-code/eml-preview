@@ -1,6 +1,6 @@
 module.exports = {
   version: 1,
-  dependencies: [],
+  dependencies: ["more-icons"],
   viewport: { width: 940, height: 590 },
   async prepare({ open, state }) {
     state.view = await open("Review.eml");
@@ -17,7 +17,8 @@ module.exports = {
       ready({ state }) {
         return (
           !!state.view.element.querySelector(".eml-body table") &&
-          !!state.view.element.querySelector(".eml-file")
+          !!state.view.element.querySelector(".eml-file .mi-icon") &&
+          !!state.view.element.querySelector(".eml-address a")
         );
       },
     },

@@ -109,7 +109,7 @@
   flex: 1 1 auto;
   column-gap: var(--eml-inset);
 }
-.eml-preview .eml-file .icon {
+.eml-preview .eml-filename {
   min-width: 0;
   max-width: 100%;
   color: var(--text-color-highlight);
@@ -159,10 +159,12 @@
   font-size: inherit;
 }
 .eml-preview .eml-body summary,
+.eml-preview .eml-address a,
 .eml-preview .eml-body [role="link"] {
   cursor: pointer;
   color: var(--text-color-info);
 }
+.eml-preview .eml-address a:is(:hover, :focus-visible),
 .eml-preview .eml-body [role="link"]:hover {
   text-decoration: underline;
 }

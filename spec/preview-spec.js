@@ -39,6 +39,15 @@ describe("EML Preview", () => {
     const view = await open();
     view.element.style.cssText = "position:absolute; width:1600px; height:600px; top:0; left:0";
     const fields = [...view.header.querySelectorAll(".eml-field")];
+    expect(
+      fields.map((field) => [...field.querySelectorAll("a")].map((link) => link.href)),
+    ).toEqual([
+      ["mailto:ana@example.org"],
+      ["mailto:rui@example.org", "mailto:ari@example.org"],
+      ["mailto:team@example.org"],
+      ["mailto:review@example.org"],
+      ["mailto:reply@example.org"],
+    ]);
     expect(fields.map((field) => field.firstElementChild.textContent.trim())).toEqual([
       "From",
       "To",
@@ -54,6 +63,64 @@ describe("EML Preview", () => {
       expect(values[i].top).toBeGreaterThanOrEqual(values[i - 1].bottom);
       expect(values[i].left).toBe(values[0].left);
     }
+  });
+  it("links each complete display name and mailbox and requests confirmation once", async () => {
+    await fs.writeFile(
+      file,
+      "From: Ana Novak <ana+review@example.org>\nTo: Team: Sam <sam@example.org>, Jo <jo@example.org>;\n\nHello",
+    );
+    const view = await open();
+    const links = [...view.header.querySelectorAll(".eml-address a")];
+    expect(links.map((node) => node.textContent)).toEqual([
+      "Ana Novak <ana+review@example.org>",
+      "Sam <sam@example.org>",
+      "Jo <jo@example.org>",
+    ]);
+    const host = lumine.workspace.getWindowForElement(view.element);
+    const confirm = spyOn(host, "confirm").and.resolveTo(0);
+    const openLink = spyOn(lumine.shell, "openExternal").and.resolveTo();
+    links[0].click();
+    await flushMicrotasks();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(openLink).not.toHaveBeenCalled();
+    confirm.and.resolveTo(1);
+    links[0].click();
+    await flushMicrotasks();
+    expect(openLink).toHaveBeenCalledOnceWith("mailto:ana+review@example.org");
+  });
+  it("uses live Lumine icons for virtual attachments and releases old rows", async () => {
+    const view = await open();
+    const title = view.header.querySelector(".eml-filename");
+    expect(title.classList.contains("icon")).toBe(true);
+    const { Icon } = require("lumine");
+    const provider = lumine.icons.addProvider(
+      {
+        id: "eml-test-icons",
+        handles: ["path"],
+        usesContext: true,
+        iconFor(target) {
+          if (
+            target.context === "eml-preview" &&
+            target.hints.virtual &&
+            target.path === path.join(file, "survey.csv")
+          )
+            return Icon.classes(["icon-eml-survey"]);
+          return null;
+        },
+      },
+      { priority: 100 },
+    );
+    try {
+      await conditionPromise(() => title.classList.contains("icon-eml-survey"), "attachment icon");
+      view.toggleText();
+      expect(title.classList.contains("icon")).toBe(false);
+      expect(view.header.querySelector(".eml-filename").classList.contains("icon-eml-survey")).toBe(
+        true,
+      );
+    } finally {
+      provider.dispose();
+    }
+    await conditionPromise(() => !view.header.querySelector(".icon-eml-survey"), "icon fallback");
   });
   it("uses the default path opener and keeps the text editor available", async () => {
     const choices = lumine.workspace.getAvailablePathOpeners(file);

@@ -5,9 +5,10 @@ Read email messages and open or save their attachments.
 ## Features
 
 - **Preview**: uses the full pane width and keeps the subject, addresses, date and attachments visible as you scroll.
+- **Email links**: opens your mail application when you select a sender or recipient and confirm the address.
 - **Message formats**: switches between the original HTML and plain text alternatives and folds quoted replies.
 - **Privacy**: displays embedded raster images and blocks remote images, sender styles, forms and scripts.
-- **Attachments**: opens supported files in the workspace and saves individual files or all attachments.
+- **Attachments**: uses the editor’s file icons, opens supported files in the workspace and saves individual files or all attachments.
 - **Source**: shows the original headers and follows edits in a separate text editor.
 - **Printing**: prints the displayed message without the surrounding editor controls.
 
