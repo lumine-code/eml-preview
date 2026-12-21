@@ -34,9 +34,16 @@
       { "label": "Save All Attachments…", "command": "eml-preview:save-all-attachments" },
       { "type": "separator" }
     ],
-    ".eml-preview": [
+    ".eml-preview .eml-viewport": [
       { "type": "separator" },
-      { "label": "Copy", "command": "core:copy" },
+      { "label": "Select All", "command": "core:select-all" },
+      { "type": "separator" },
+      { "label": "Toggle Plain Text", "command": "eml-preview:toggle-plain-text" },
+      { "label": "Print…", "command": "eml-preview:print" },
+      { "type": "separator" }
+    ],
+    ".eml-preview .eml-head": [
+      { "type": "separator" },
       { "label": "Select All", "command": "core:select-all" },
       { "type": "separator" },
       { "label": "Open Source", "command": "eml-preview:open-source" },

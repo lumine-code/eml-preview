@@ -28,7 +28,8 @@ describe("EML Preview", () => {
     expect(menu.find((item) => item.command === "eml-preview:save-image-as")?.label).toBe(
       "Save Image As…",
     );
-    expect(menu.some((item) => item.command === "eml-preview:toggle-headers")).toBe(true);
+    expect(menu.some((item) => item.command === "eml-preview:toggle-headers")).toBe(false);
+    expect(menu.some((item) => item.command === "eml-preview:save-all-attachments")).toBe(false);
     const output = path.join(dir, "exported.png");
     const host = lumine.workspace.getWindowForElement(view.element);
     const dialog = spyOn(host, "showSaveDialog").and.resolveTo({ filePath: output });
@@ -155,27 +156,57 @@ describe("EML Preview", () => {
     expect(editor.getText()).toContain("multipart/mixed");
     expect(view.editor).toBe(editor);
   });
+  function commands(target) {
+    return lumine.contextMenu
+      .templateForElement(target)
+      .map((item) => item.command)
+      .filter(Boolean);
+  }
+  it("only offers Copy for a selection in the clicked area of the same view", async () => {
+    const view = await open();
+    const subject = view.header.querySelector("h1");
+    const paragraph = view.viewport.querySelector("p");
+    const selection = view.element.ownerDocument.getSelection();
+    const write = spyOn(lumine.clipboard, "write");
+    selection.removeAllRanges();
+    expect(commands(subject)).not.toContain("core:copy");
+    expect(commands(paragraph)).not.toContain("core:copy");
+    view.element.style.cssText = "position:absolute;width:700px;height:520px;top:0;left:0";
+    selection.selectAllChildren(paragraph);
+    expect(commands(paragraph).slice(0, 2)).toEqual(["core:copy", "core:select-all"]);
+    expect(commands(subject)).not.toContain("core:copy");
+    lumine.commands.dispatch(paragraph, "core:copy");
+    expect(write).toHaveBeenCalledOnceWith(paragraph.textContent);
+    selection.collapseToEnd();
+    expect(commands(paragraph)).not.toContain("core:copy");
+    lumine.commands.dispatch(subject, "core:select-all");
+    expect(commands(subject)).toContain("core:copy");
+    expect(commands(paragraph)).not.toContain("core:copy");
+    expect(selection.toString()).not.toContain("Hello team");
+    lumine.commands.dispatch(paragraph, "core:select-all");
+    expect(selection.toString()).toContain("Hello team");
+    expect(selection.toString()).not.toContain(subject.textContent);
+    selection.removeAllRanges();
+  });
   it("dispatches scoped commands and restores view preferences without serializing content", async () => {
     const view = await open();
     const subject = view.header.querySelector("h1");
     expect(view.header.querySelector("button:not(.eml-file):not(.eml-load-images)")).toBeNull();
-    for (const target of [subject, view.viewport.querySelector(".eml-body")]) {
-      const commands = lumine.contextMenu.templateForEvent({ target }).map((item) => item.command);
-      expect(commands).toEqual(
-        jasmine.arrayContaining([
-          "eml-preview:open-source",
-          "eml-preview:toggle-plain-text",
-          "eml-preview:toggle-headers",
-          "eml-preview:print",
-        ]),
-      );
-    }
+    expect(commands(subject)).toEqual([
+      "core:select-all",
+      "eml-preview:open-source",
+      "eml-preview:toggle-plain-text",
+      "eml-preview:toggle-headers",
+      "eml-preview:save-all-attachments",
+      "eml-preview:print",
+    ]);
+    const bodyCommands = ["core:select-all", "eml-preview:toggle-plain-text", "eml-preview:print"];
+    expect(commands(view.viewport.querySelector("td"))).toEqual(bodyCommands);
+    expect(commands(view.viewport)).toEqual(bodyCommands);
     lumine.commands.dispatch(subject, "eml-preview:toggle-plain-text");
     expect(view.element.querySelector(".eml-text")).toBeTruthy();
-    lumine.commands.dispatch(
-      view.viewport.querySelector(".eml-text"),
-      "eml-preview:toggle-headers",
-    );
+    expect(commands(view.viewport.querySelector(".eml-text"))).toEqual(bodyCommands);
+    lumine.commands.dispatch(view.header, "eml-preview:toggle-headers");
     expect(view.element.querySelector(".eml-raw").textContent).toContain("Message-ID");
     expect(view.element.querySelector(".eml-raw").hidden).toBe(false);
     expect(JSON.stringify(view.serialize())).not.toContain("Riverside");
@@ -201,7 +232,7 @@ describe("EML Preview", () => {
     expect(body.querySelector("b").textContent).toBe("Hello");
     expect(view.element.querySelector(".eml-notice").textContent).toContain("1 image");
   });
-  it("saves the clicked inline image and keeps the message actions in its context menu", async () => {
+  it("saves the clicked inline image and keeps header actions out of its context menu", async () => {
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       "base64",
