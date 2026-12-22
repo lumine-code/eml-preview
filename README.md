@@ -13,6 +13,7 @@ Read email messages and open or save their attachments.
 - **Images**: copies pictures to the clipboard or opens them in a temporary Image Editor tab when available.
 - **Source**: shows the original headers and follows edits in a separate text editor.
 - **Printing**: prints the displayed message without the surrounding editor controls.
+- **Navigation**: jumps to headers, attachments, the message body and nested replies from Navigation Panel.
 
 ![Open an attachment from the message bar or load blocked images on demand.](.github/demo.png)
 
@@ -90,6 +91,8 @@ Adjust body spacing in your `styles.css`.
 ## Services
 
 - `background-tips.provider`: provided to background tips to suggest opening saved messages.
+- [`eml.message`](docs/eml.message.md): provided to email tools for access to the current source.
+- `navigation.adapter`: provided to Navigation Panel to reveal sections in the rendered message.
 - [`image-editor`](https://github.com/lumine-code/image-editor/blob/master/docs/image-editor.md): consumed to open images from memory in temporary tabs.
 
 ## Contributing

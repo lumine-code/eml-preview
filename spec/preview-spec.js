@@ -25,6 +25,41 @@ describe("EML Preview", () => {
     return view;
   }
 
+  it("navigates rendered attachments and reopens nested replies without opening files", async () => {
+    const view = await open();
+    const main = lumine.packages.getActivePackage("eml-preview").mainModule;
+    const adapter = main.provideNavigationAdapter();
+    expect(adapter.handlesItem(view)).toBe(true);
+    let outline;
+    const lease = adapter.observeHeaders(view, (rows) => (outline = rows));
+    try {
+      expect(outline.map((entry) => entry.text)).toEqual(["Headers", "Attachments", "Body"]);
+      expect(outline[1].children[0].text).toBe("survey.csv");
+      const quote = view.viewport.querySelector("details");
+      quote.open = false;
+      adapter.navigateTo(view, outline[2].children[0], { focus: false });
+      expect(quote.open).toBe(true);
+      view.toggleText();
+      expect(outline[2].children[0].element).toBe(view.viewport.querySelector("details"));
+    } finally {
+      lease.dispose();
+    }
+  });
+  it("exposes fresh snapshots for message tools and invalidates them after edits", async () => {
+    const view = await open();
+    const service = lumine.packages.getActivePackage("eml-preview").mainModule.provideMessage();
+    expect(service.itemForTarget(view.header.querySelector("h1"))).toBe(view);
+    const initial = await service.getSource(view);
+    expect(Buffer.isBuffer(initial.source)).toBe(true);
+    const editor = await service.openSource(view);
+    expect(initial.isCurrent()).toBe(false);
+    editor.setText("Subject: Unpublished\n\nDraft");
+    const draft = await service.getSource(view);
+    expect(draft.source).toBe(editor.getText());
+    editor.undo();
+    expect(draft.isCurrent()).toBe(false);
+  });
+
   function expectDragBlocked(image) {
     expect(image.draggable).toBe(false);
     const event = new DragEvent("dragstart", { bubbles: true, cancelable: true });

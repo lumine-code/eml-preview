@@ -16,6 +16,7 @@
   },
   "license": "MIT",
   "files": [
+    "docs",
     "keymaps",
     "lib",
     "menus",
@@ -56,6 +57,16 @@
     }
   },
   "providedServices": {
+    "navigation.adapter": {
+      "versions": {
+        "1.0.0": "provideNavigationAdapter"
+      }
+    },
+    "eml.message": {
+      "versions": {
+        "1.0.0": "provideMessage"
+      }
+    },
     "background-tips.provider": {
       "versions": {
         "1.0.0": "provideBackgroundTips"
