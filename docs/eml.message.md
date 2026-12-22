@@ -38,7 +38,7 @@ if (snapshot?.isCurrent()) inspect(snapshot.source);
 
 ## Behavior
 
-The synchronous lookup performs no I/O. Reading returns editor text when available or file bytes otherwise. Stale results are discarded. Treat snapshots as read-only, check freshness before using a location and never persist the content in session state.
+The synchronous lookup performs no I/O. Reading returns unsaved editor text when modified or the original file bytes otherwise. Stale results are discarded. Treat snapshots as read-only, check freshness before using a location and never persist the content in session state.
 
 ## Teardown
 
