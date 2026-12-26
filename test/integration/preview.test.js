@@ -197,16 +197,13 @@ describe("EML Preview", () => {
     const dialog = mock.method(host, "showSaveDialog", async () => ({ filePath: output }));
     const save = mock.method(view, "saveAttachments");
     lumine.commands.dispatch(image, "eml-preview:save-image-as");
-    assert.deepEqual(
-      dialog.mock.calls.map((call) => call.arguments),
+    assert.deepEqual(globalThis.callArgs(dialog), [
       [
-        [
-          {
-            defaultPath: path.join(path.dirname(file), expectedName),
-          },
-        ],
+        {
+          defaultPath: path.join(path.dirname(file), expectedName),
+        },
       ],
-    );
+    ]);
     await save.mock.calls.at(-1).result;
     assert.equal((await fs.readFile(output)).equals(data), true);
   }
@@ -271,10 +268,7 @@ describe("EML Preview", () => {
     confirm.mock.mockImplementation(async () => 1);
     links[0].click();
     await flushMicrotasks();
-    assert.deepEqual(
-      openLink.mock.calls.map((call) => call.arguments),
-      [["mailto:ana+review@example.org"]],
-    );
+    assert.deepEqual(globalThis.callArgs(openLink), [["mailto:ana+review@example.org"]]);
   });
   it("copies only the clicked mailbox without selecting text or opening a mail app", async (t) => {
     await fs.writeFile(
@@ -307,18 +301,15 @@ describe("EML Preview", () => {
       );
       lumine.commands.dispatch(target, command);
     }
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [
-        ["ana+review@example.org"],
-        ["sam@example.org"],
-        ["jo@example.org"],
-        ["copy@example.org"],
-        ["private@example.org"],
-        ["reply@example.org"],
-        ["contact+test@example.org"],
-      ],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [
+      ["ana+review@example.org"],
+      ["sam@example.org"],
+      ["jo@example.org"],
+      ["copy@example.org"],
+      ["private@example.org"],
+      ["reply@example.org"],
+      ["contact+test@example.org"],
+    ]);
     assert.ok(!(visit.mock.callCount() > 0));
     assert.ok(!commands(view.header.querySelector("h1")).includes(command));
     assert.ok(!commands(view.viewport.querySelector("a:last-of-type")).includes(command));
@@ -359,10 +350,7 @@ describe("EML Preview", () => {
     for (const link of other) assert.ok(!commands(link).includes("eml-preview:copy-link-address"));
     lumine.commands.dispatch(target, "eml-preview:copy-link-address");
     lumine.commands.dispatch(target, "eml-preview:copy-link-text");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [[url], ["View report"]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [[url], ["View report"]]);
     assert.ok(!(confirm.mock.callCount() > 0));
     lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
     await flushMicrotasks();
@@ -371,10 +359,7 @@ describe("EML Preview", () => {
     confirm.mock.mockImplementation(async () => 1);
     lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
     await flushMicrotasks();
-    assert.deepEqual(
-      external.mock.calls.map((call) => call.arguments),
-      [[url]],
-    );
+    assert.deepEqual(globalThis.callArgs(external), [[url]]);
   });
   it("recognizes plain text URLs in quoted replies and leaves punctuation outside", async (t) => {
     await fs.writeFile(
@@ -389,10 +374,7 @@ describe("EML Preview", () => {
     assert.ok(links[1].closest("blockquote"));
     const write = t.mock.method(lumine.clipboard, "write", () => {});
     lumine.commands.dispatch(links[1], "eml-preview:copy-link-address");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [["http://example.org/note?x=3#part"]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [["http://example.org/note?x=3#part"]]);
   });
   it("uses live Lumine icons for virtual attachments and releases old rows", async () => {
     const view = await open();
@@ -510,10 +492,7 @@ describe("EML Preview", () => {
     assert.deepEqual(commands(paragraph).slice(0, 2), ["core:copy", "core:select-all"]);
     assert.ok(!commands(subject).includes("core:copy"));
     lumine.commands.dispatch(paragraph, "core:copy");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [[paragraph.textContent]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [[paragraph.textContent]]);
     selection.collapseToEnd();
     assert.ok(!commands(paragraph).includes("core:copy"));
     lumine.commands.dispatch(subject, "core:select-all");
@@ -540,10 +519,7 @@ describe("EML Preview", () => {
     ]);
     const write = t.mock.method(lumine.clipboard, "write", () => {});
     lumine.commands.dispatch(subject, "eml-preview:copy-subject");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [["Riverside footbridge review"]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [["Riverside footbridge review"]]);
     const bodyCommands = ["core:select-all", "eml-preview:print"];
     assert.deepEqual(commands(view.viewport.querySelector("td")), bodyCommands);
     assert.deepEqual(commands(view.viewport), bodyCommands);
@@ -615,10 +591,7 @@ describe("EML Preview", () => {
     for (const image of images) expectDragBlocked(image);
     const visit = t.mock.method(view, "visit", () => {});
     images[1].click();
-    assert.deepEqual(
-      visit.mock.calls.map((call) => call.arguments),
-      [["https://example.org/"]],
-    );
+    assert.deepEqual(globalThis.callArgs(visit), [["https://example.org/"]]);
     assert.equal(
       lumine.contextMenu
         .templateForElement(view.viewport.querySelector("p"))
@@ -739,17 +712,14 @@ describe("EML Preview", () => {
     const host = lumine.workspace.getWindowForElement(view.element);
     const choose = t.mock.method(host, "showOpenDialog", async () => ({ filePaths: [dir] }));
     await view.saveAttachments();
-    assert.deepEqual(
-      choose.mock.calls.map((call) => call.arguments),
+    assert.deepEqual(globalThis.callArgs(choose), [
       [
-        [
-          {
-            defaultPath: path.dirname(file),
-            properties: ["openDirectory", "createDirectory"],
-          },
-        ],
+        {
+          defaultPath: path.dirname(file),
+          properties: ["openDirectory", "createDirectory"],
+        },
       ],
-    );
+    ]);
     assert.equal(await fs.readFile(path.join(dir, "plan-ł.pdf"), "utf8"), "%PDF-");
   });
   it("restores a serialized view and observes changes on disk", async () => {
@@ -822,32 +792,23 @@ describe("EML Preview", () => {
     );
     const write = t.mock.method(lumine.clipboard, "write", () => {});
     lumine.commands.dispatch(target, "eml-preview:copy-file-name");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [["second.txt"]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [["second.txt"]]);
     const host = lumine.workspace.getWindowForElement(view.element);
     const savePath = path.join(dir, "saved.txt");
     const show = t.mock.method(host, "showSaveDialog", async () => ({ filePath: savePath }));
     lumine.commands.dispatch(target, "eml-preview:save-attachment-as");
-    assert.deepEqual(
-      show.mock.calls.map((call) => call.arguments),
+    assert.deepEqual(globalThis.callArgs(show), [
       [
-        [
-          {
-            defaultPath: path.join(path.dirname(file), "second.txt"),
-          },
-        ],
+        {
+          defaultPath: path.join(path.dirname(file), "second.txt"),
+        },
       ],
-    );
+    ]);
     await conditionPromise(() => require("node:fs").existsSync(savePath), "saved attachment");
     assert.equal((await fs.readFile(savePath, "utf8")).trim(), "Second file");
     const openFile = t.mock.method(view, "openAttachment", () => {});
     lumine.commands.dispatch(target, "eml-preview:open-attachment");
-    assert.deepEqual(
-      openFile.mock.calls.map((call) => call.arguments),
-      [[view.message.attachments[1]]],
-    );
+    assert.deepEqual(globalThis.callArgs(openFile), [[view.message.attachments[1]]]);
     view.toggleText();
     lumine.commands.dispatch(target, "eml-preview:open-attachment");
     assert.equal(openFile.mock.callCount(), 1);
@@ -863,16 +824,13 @@ describe("EML Preview", () => {
     lumine.commands.dispatch(row, "eml-preview:open-attachment");
     row.click();
     assert.ok(!(openFile.mock.callCount() > 0));
-    assert.deepEqual(
-      save.mock.calls.map((call) => call.arguments),
+    assert.deepEqual(globalThis.callArgs(save), [
       [
-        [
-          {
-            defaultPath: path.join(path.dirname(file), "program.exe"),
-          },
-        ],
+        {
+          defaultPath: path.join(path.dirname(file), "program.exe"),
+        },
       ],
-    );
+    ]);
   });
   it("loads remote images only on request, reuses them in this message and retries failures", async (t) => {
     const https = require("node:https");
@@ -918,10 +876,7 @@ describe("EML Preview", () => {
     const image = view.viewport.querySelector("img");
     assert.ok(commands(image).includes("eml-preview:copy-image-address"));
     lumine.commands.dispatch(image, "eml-preview:copy-image-address");
-    assert.deepEqual(
-      write.mock.calls.map((call) => call.arguments),
-      [["https://example.org/a.png"]],
-    );
+    assert.deepEqual(globalThis.callArgs(write), [["https://example.org/a.png"]]);
     for (const image of view.viewport.querySelectorAll("img")) expectDragBlocked(image);
     view.toggleText();
     view.toggleText();
