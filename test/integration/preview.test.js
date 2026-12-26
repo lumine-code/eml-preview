@@ -143,7 +143,7 @@ describe("EML Preview", () => {
     const copying = view.copyImage(image);
     view.paint();
     await copying;
-    assert.ok(!(write.mock.callCount() > 0));
+    assert.equal(write.mock.callCount(), 0);
   });
 
   it("offers a temporary image tab only while the image editor service is connected", async (t) => {
@@ -264,7 +264,7 @@ describe("EML Preview", () => {
     links[0].click();
     await flushMicrotasks();
     assert.equal(confirm.mock.callCount(), 1);
-    assert.ok(!(openLink.mock.callCount() > 0));
+    assert.equal(openLink.mock.callCount(), 0);
     confirm.mock.mockImplementation(async () => 1);
     links[0].click();
     await flushMicrotasks();
@@ -310,7 +310,7 @@ describe("EML Preview", () => {
       ["reply@example.org"],
       ["contact+test@example.org"],
     ]);
-    assert.ok(!(visit.mock.callCount() > 0));
+    assert.equal(visit.mock.callCount(), 0);
     assert.ok(!commands(view.header.querySelector("h1")).includes(command));
     assert.ok(!commands(view.viewport.querySelector("a:last-of-type")).includes(command));
   });
@@ -351,11 +351,11 @@ describe("EML Preview", () => {
     lumine.commands.dispatch(target, "eml-preview:copy-link-address");
     lumine.commands.dispatch(target, "eml-preview:copy-link-text");
     assert.deepEqual(globalThis.callArgs(write), [[url], ["View report"]]);
-    assert.ok(!(confirm.mock.callCount() > 0));
+    assert.equal(confirm.mock.callCount(), 0);
     lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
     await flushMicrotasks();
     assert.equal(confirm.mock.calls.at(-1).arguments[0].detail, url);
-    assert.ok(!(external.mock.callCount() > 0));
+    assert.equal(external.mock.callCount(), 0);
     confirm.mock.mockImplementation(async () => 1);
     lumine.commands.dispatch(target, "eml-preview:open-link-in-browser");
     await flushMicrotasks();
@@ -823,7 +823,7 @@ describe("EML Preview", () => {
     const openFile = t.mock.method(view, "openAttachment", () => {});
     lumine.commands.dispatch(row, "eml-preview:open-attachment");
     row.click();
-    assert.ok(!(openFile.mock.callCount() > 0));
+    assert.equal(openFile.mock.callCount(), 0);
     assert.deepEqual(globalThis.callArgs(save), [
       [
         {
@@ -856,7 +856,7 @@ describe("EML Preview", () => {
       ),
     );
     const view = await open();
-    assert.ok(!(get.mock.callCount() > 0));
+    assert.equal(get.mock.callCount(), 0);
     const load = view.header.querySelector(".eml-load-images");
     assert.equal(load.textContent, "Load images");
     load.click();
