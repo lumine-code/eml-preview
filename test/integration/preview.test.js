@@ -649,6 +649,54 @@ describe("EML Preview", () => {
     assert.equal(view.header.scrollTop, 100);
     assert.equal(view.viewport.scrollTop, 0);
   });
+  it("applies wheel settings to the message and the header independently", async () => {
+    lumine.config.set("core.smoothScrolling", false);
+    lumine.config.set("core.wheelScrollMultiplier", 0.5);
+    const recipients = Array(80).fill("Design Team <team@example.org>").join(", ");
+    await fs.writeFile(file, "Subject: Long\nTo: " + recipients + "\n\n" + "Line\n".repeat(300));
+    const view = await open();
+    view.element.style.cssText = "position:absolute; width:320px; height:300px; top:0; left:0";
+    await waitForFrames(() => view.header.scrollHeight > view.header.clientHeight + 60);
+    for (const port of [view.header, view.viewport]) {
+      const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 120 });
+      port.dispatchEvent(event);
+      assert.equal(event.defaultPrevented, true);
+      await (port === view.header ? view.headerNavigation : view.bodyNavigation).finished;
+      assert.equal(port.scrollTop, 60);
+      assert.equal(view.viewport.scrollTop, port === view.header ? 0 : 60);
+      assert.equal(view.header.scrollTop, 60);
+    }
+  });
+  for (const retain of [true, false])
+    it(`preserves the offset across a hidden reload (retained layout: ${retain})`, async () => {
+      await fs.writeFile(file, "Subject: Long\n\n" + "Line\n".repeat(300));
+      const view = await open();
+      assert.ok(view.element.hasAttribute("data-retain-pane-layout"));
+      if (!retain) view.element.removeAttribute("data-retain-pane-layout");
+      const pane = lumine.workspace.paneForItem(view);
+      const moved = new Promise((resolve) =>
+        view.viewport.addEventListener("scroll", resolve, { once: true }),
+      );
+      view.viewport.scrollTop = 500;
+      await moved;
+      const other = await lumine.workspace.open();
+      assert.equal(view.viewport.checkVisibility(), false);
+      const active = document.activeElement;
+      view.focus();
+      assert.equal(document.activeElement, active);
+      assert.equal(view.serialize().scrollTop, 500);
+      view.reload();
+      await view.ready;
+      assert.equal(view.serialize().scrollTop, 500);
+      pane.activateItem(view);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      assert.equal(view.viewport.scrollTop, 500);
+      view.focus();
+      assert.equal(document.activeElement, view.content);
+      lumine.commands.dispatch(view.content, "core:move-to-top");
+      assert.equal(view.viewport.scrollTop, 0);
+      other.destroy();
+    });
   it("opens a split beside the source and follows edits", async () => {
     const editor = await lumine.workspace.open(file, { opener: "text-editor" });
     lumine.commands.dispatch(editor.getElement(), "eml-preview:toggle");

@@ -36,6 +36,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  contain: strict;
+  background-color: var(--syntax-background-color);
   padding: var(--eml-inset);
 }
 .eml-preview .eml-line,
