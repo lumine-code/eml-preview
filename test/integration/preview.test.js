@@ -64,6 +64,77 @@ describe("EML Preview", () => {
     assert.equal(draft.isCurrent(), false);
   });
 
+  for (const failed of [false, true]) {
+    it(
+      "keeps the previous preview on a late " +
+        (failed ? "error" : "answer") +
+        " after a source edit",
+      async (t) => {
+        const view = await open();
+        const editor = await view.openSource();
+        await view.ready;
+        assert.ok(view.editor === editor, "preview follows the source tab");
+        const old = view.message;
+        const title = view.header.querySelector("h1").textContent;
+        const pending = Promise.withResolvers();
+        const request = t.mock.method(view.reader, "read", () => pending.promise, { times: 1 });
+        view.reload();
+        const waiting = view.ready;
+        assert.equal(request.mock.callCount(), 1);
+        editor.setText("Subject: Next version\n\nChanged body");
+        if (failed)
+          pending.reject(Object.assign(new Error("old file missing"), { code: "ENOENT" }));
+        else pending.resolve({ ...old, headers: new Map([["subject", "Expired"]]) });
+        await waiting;
+        assert.ok(
+          view.message === old,
+          "the old completion cannot replace or retire the visible result",
+        );
+        assert.equal(view.header.querySelector("h1").textContent, title);
+        assert.equal(view.getFileState(), "unmodified");
+        view.reload();
+        await view.ready;
+        assert.equal(view.header.querySelector("h1").textContent, "Next version");
+        assert.match(view.viewport.textContent, /Changed body/);
+        assert.ok(lumine.workspace.getActiveTextEditor() === editor, "source keeps focus");
+        editor.undo();
+      },
+    );
+  }
+
+  it("retires the reader when closed during a pending load and ignores an older answer", async (t) => {
+    const view = await open();
+    const reader = view.reader;
+    const message = view.message;
+    const late = [];
+    t.mock.method(reader, "read", ({ signal }) => {
+      const response = Promise.withResolvers();
+      late.push({ signal, response });
+      return response.promise;
+    });
+    view.reload();
+    const first = view.ready;
+    await conditionPromise(() => late.length === 1, "first read after watcher readiness");
+    view.reload();
+    const second = view.ready;
+    await conditionPromise(() => late.length === 2, "second read after superseding the first");
+    assert.equal(late.length, 2);
+    assert.equal(late[0].signal.aborted, true);
+    late[0].response.resolve(message);
+    await first;
+    assert.equal(view.element.getAttribute("aria-busy"), "true");
+    const closing = lumine.packages.deactivatePackage("eml-preview");
+    await closing;
+    await conditionPromise(() => view.isDestroyed(), "retired preview on deactivation");
+    assert.equal(reader.disposed, true);
+    assert.equal(reader.record, null);
+    assert.equal(late[1].signal.aborted, true);
+    late[1].response.resolve(message);
+    await second;
+    assert.equal(view.message, null);
+    assert.equal(view.content.childNodes.length, 0);
+  });
+
   function expectDragBlocked(image) {
     assert.equal(image.draggable, false);
     const event = new DragEvent("dragstart", { bubbles: true, cancelable: true });
